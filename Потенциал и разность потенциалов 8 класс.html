@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Потенциал и разность потенциалов — интерактивный урок, 8 класс</title>
+<style>
+:root{
+  --ink:#1f1b5c; --muted:#5d5f8f; --tq:#12b5c3; --tq2:#0b8f9b; --gold:#f2b705; --gold2:#d79a00;
+  --pink:#ff2d6f; --blue:#2f6bff; --violet:#7c5cff; --ok:#14a053; --bad:#e11d48; --card:#fff;
+  --g1:#ff3d7f; --g2:#7c5cff; --g3:#12b5c3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(1100px 700px at 12% 8%,#f2ecff 0,transparent 60%),radial-gradient(900px 650px at 92% 92%,#d5f5ff 0,transparent 60%),linear-gradient(135deg,#d9eeff,#e9e2ff 55%,#dcf7fb);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+body.compact{display:block;overflow:auto}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.oyu{position:fixed;width:16rem;height:16rem;opacity:.10;z-index:0;pointer-events:none;background-repeat:no-repeat;background-size:contain}
+.oyu.tl{top:-1rem;left:-1rem}.oyu.br{bottom:-1rem;right:-1rem;transform:rotate(180deg)}
+#app{position:relative;z-index:1;display:flex;flex-direction:column;background:rgba(255,255,255,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border-radius:1.2rem;box-shadow:0 1.6rem 3.2rem rgba(60,40,160,.20),0 0 0 1px rgba(255,255,255,.85) inset;overflow:hidden}
+body.compact #app{border-radius:0;min-height:100vh}
+/* header */
+#top{display:flex;align-items:center;gap:.9rem;padding:.5rem .9rem;color:#fff;
+  background:linear-gradient(95deg,#3a24a8,#5b3fe0 45%,#16a9c4);box-shadow:0 .3rem 1rem rgba(60,40,160,.25);position:relative}
+#top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#ff3d7f,#f2b705,#12e0e8,#7c5cff);background-size:200% 100%;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:200% 0}}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.logo{width:2.4rem;height:2.4rem;border-radius:.8rem;display:grid;place-items:center;font-weight:800;font-size:1.4rem;
+  background:radial-gradient(circle at 30% 30%,#fff 0,#ffe27a 25%,#f2b705 60%,#c98a00);color:#3a24a8;box-shadow:0 0 1rem rgba(242,183,5,.7)}
+.brand b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{opacity:.85;font-size:.7rem}
+#dots{display:flex;gap:.3rem;flex:1;justify-content:center;flex-wrap:wrap}
+#dots button{width:1.75rem;height:1.75rem;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:.72rem;cursor:pointer;transition:.2s}
+#dots button.on{background:#fff;color:#3a24a8;box-shadow:0 0 .8rem #fff}
+#dots button.done{background:rgba(18,224,232,.45)}
+.who{display:flex;align-items:center;gap:.45rem}
+.who select{max-width:13rem;font-size:.75rem;padding:.3rem;border-radius:.5rem;border:0;background:rgba(255,255,255,.95);color:var(--ink)}
+.pts{background:linear-gradient(180deg,#ffe066,#f2b705);color:#5a3b00;font-weight:800;border-radius:2rem;padding:.25rem .65rem;font-size:.8rem;box-shadow:0 .15rem 0 #b98300,0 0 .8rem rgba(242,183,5,.6);white-space:nowrap}
+/* main */
+#main{flex:1;overflow:auto;padding:.7rem 1.1rem 1rem;position:relative}
+body.compact #main{overflow:visible;padding:.7rem .7rem 7rem}
+.sh{display:flex;align-items:center;gap:.8rem;margin-bottom:.7rem}
+.sh .num{background:linear-gradient(180deg,#7c5cff,#5b3fe0);color:#fff;font-weight:800;border-radius:.7rem;padding:.3rem .7rem;font-size:.85rem;box-shadow:0 .2rem 0 #3a24a8;white-space:nowrap}
+.sh h1{font-size:1.35rem;margin:0;flex:1;line-height:1.15}
+.sh .tm{font-variant-numeric:tabular-nums;background:#fff;border-radius:2rem;padding:.25rem .7rem;font-size:.8rem;box-shadow:0 .2rem .6rem rgba(60,40,160,.12);white-space:nowrap}
+.sh .tm.over{background:#fff4cc;color:#7a5200}
+/* footer */
+#ctrl{display:flex;gap:.45rem;justify-content:center;align-items:center;padding:.45rem .6rem;background:rgba(255,255,255,.8);border-top:1px solid rgba(124,92,255,.15)}
+body.compact #ctrl{position:fixed;bottom:0;left:0;right:0;z-index:5;flex-wrap:wrap;gap:.3rem;padding:.4rem}
+/* cards & buttons */
+.card{background:var(--card);border-radius:1.1rem;padding:.9rem 1rem;border:1px solid rgba(124,92,255,.13);
+  box-shadow:0 1px 0 #fff inset,0 .7rem 1.5rem rgba(60,40,160,.11),0 .12rem .3rem rgba(60,40,160,.07);position:relative}
+.card h2{margin:.1rem 0 .55rem;font-size:1.08rem}
+.card h3{margin:.2rem 0 .4rem;font-size:.95rem}
+.tilt{transition:transform .35s}
+.tilt:hover{transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-2px)}
+.btn{font:inherit;font-weight:700;font-size:.85rem;border:0;cursor:pointer;color:#fff;border-radius:.75rem;padding:.5rem .9rem;
+  background:linear-gradient(180deg,#36dbe6,#12aebb);box-shadow:0 .22rem 0 var(--tq2),0 .45rem .9rem rgba(18,181,195,.32);transition:transform .08s,filter .2s;white-space:nowrap}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(.18rem);box-shadow:0 .05rem 0 var(--tq2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--tq2);box-shadow:0 .22rem 0 #b9e7ec,0 .35rem .8rem rgba(18,181,195,.15);border:1px solid #bdeef2}
+.btn.vio{background:linear-gradient(180deg,#9a80ff,#6c4cf0);box-shadow:0 .22rem 0 #4a2fc0,0 .45rem .9rem rgba(124,92,255,.3)}
+.btn.goldb{background:linear-gradient(180deg,#ffd84d,#f2b705);color:#4d3300;box-shadow:0 .22rem 0 #b98300,0 .45rem .9rem rgba(242,183,5,.35)}
+.btn.red{background:linear-gradient(180deg,#ff6d8f,#e11d48);box-shadow:0 .22rem 0 #a3122f}
+.btn.sm{font-size:.72rem;padding:.32rem .6rem}
+#ctrl .btn{font-size:.8rem}
+.row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+.hint{font-size:.75rem;color:var(--muted)}
+.g2{display:grid;grid-template-columns:1.45fr 1fr;gap:.9rem}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+body.compact .g2,body.compact .g2e,body.compact .g3{grid-template-columns:1fr}
+.cvwrap{position:relative;height:22rem;border-radius:.9rem;overflow:hidden;background:linear-gradient(180deg,#fbfaff,#eef7ff);border:1px solid #e6e0ff}
+.cvwrap.mid{height:16rem}.cvwrap.sml{height:11rem}
+body.compact .cvwrap{height:320px}body.compact .cvwrap.mid{height:260px}body.compact .cvwrap.sml{height:200px}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.chips{position:absolute;left:.5rem;top:.5rem;display:flex;gap:.35rem;flex-wrap:wrap;pointer-events:none}
+.chip{background:rgba(255,255,255,.92);border-radius:2rem;padding:.22rem .6rem;font-size:.78rem;box-shadow:0 .15rem .5rem rgba(60,40,160,.15);font-variant-numeric:tabular-nums}
+.chip.gold{background:linear-gradient(180deg,#fff4c2,#ffe27a)}
+.tag{display:inline-block;border-radius:2rem;padding:.12rem .55rem;font-size:.7rem;font-weight:700;background:#efeaff;color:#5b3fe0}
+.gold-t{color:#b07c00;font-weight:800}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.fb{border-radius:.8rem;padding:.55rem .75rem;margin-top:.55rem;font-size:.86rem;animation:pop .35s}
+.fb.ok{background:#e7f8ee;border:1px solid #b9ebcd;color:#0f6b39}
+.fb.bad{background:#fff0f3;border:1px solid #ffc9d5;color:#9b1233}
+.fb.info{background:#eef6ff;border:1px solid #cfe2ff;color:#24407a}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+input[type=text],input[type=number],select,textarea{font:inherit;font-size:.88rem;border:1.5px solid #d9d2ff;border-radius:.6rem;padding:.4rem .55rem;background:#fbfaff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--tq);box-shadow:0 0 0 3px rgba(18,181,195,.18)}
+textarea{width:100%;resize:vertical;min-height:4.2rem}
+label{font-size:.82rem}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-size:1.9rem;text-align:center;padding:.5rem;border-radius:.9rem;
+  background:linear-gradient(135deg,#f6f2ff,#e8fbfd);border:1px dashed #b9a8ff;margin:.5rem 0}
+.formula span{display:inline-block;opacity:0;transform:translateY(.6rem) scale(.8);animation:fin .5s forwards}
+@keyframes fin{to{opacity:1;transform:none}}
+.frac{display:inline-flex!important;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15rem}
+.frac>i{font-style:normal;padding:0 .2rem}.frac>i:first-child{border-bottom:2px solid currentColor}
+.def{background:linear-gradient(135deg,#fff8dd,#fff);border-left:.3rem solid var(--gold);border-radius:.6rem;padding:.5rem .7rem;font-size:.92rem;margin:.4rem 0}
+.warn{background:#fff0f5;border-left:.3rem solid var(--pink);border-radius:.6rem;padding:.5rem .7rem;font-size:.86rem;margin:.4rem 0}
+table.t{border-collapse:collapse;width:100%;font-size:.82rem}
+table.t th,table.t td{border:1px solid #e3ddff;padding:.32rem .45rem;text-align:left;vertical-align:top}
+table.t th{background:#f2eeff}
+table.t tr.hl td{background:#fff6d6;transition:.3s}
+.small{font-size:.8rem}
+ul.tight{margin:.3rem 0;padding-left:1.1rem}ul.tight li{margin:.15rem 0}
+/* stage 1 */
+.mood{height:31rem;overflow:hidden;background:radial-gradient(circle at 50% 45%,#ffffff 0,#f1ecff 45%,#dff4ff 100%)}
+body.compact .mood{height:560px}
+.mood canvas{position:absolute;inset:0;pointer-events:none}
+.orb{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:9rem;height:9rem;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 35% 30%,#fff 0,#c7b8ff 30%,#7c5cff 65%,#3a24a8);color:#fff;font-weight:800;font-size:.85rem;box-shadow:0 0 2.5rem rgba(124,92,255,.75),0 0 5rem rgba(18,224,232,.35);animation:pulse 2.4s ease-in-out infinite}
+.orb b{font-size:2rem;display:block}
+@keyframes pulse{50%{box-shadow:0 0 3.5rem rgba(124,92,255,.95),0 0 7rem rgba(18,224,232,.55);transform:translate(-50%,-50%) scale(1.04)}}
+.mb{position:absolute;transform:translate(-50%,-50%);border:0;cursor:pointer;border-radius:1rem;padding:.55rem .75rem;font:inherit;font-weight:800;font-size:.85rem;color:#fff;
+  box-shadow:0 .3rem 0 rgba(0,0,0,.18),0 .6rem 1.2rem rgba(60,40,160,.25);transition:transform .15s}
+.mb:hover{transform:translate(-50%,-50%) scale(1.08)}
+.mb .ic{font-size:1.3rem;display:block}
+.phrase{position:absolute;left:5%;right:5%;bottom:1rem;text-align:center;background:#fff;border-radius:1rem;padding:.7rem 1rem;font-size:1.02rem;font-weight:600;box-shadow:0 .6rem 1.4rem rgba(60,40,160,.18);border:2px solid #efe9ff}
+.phrase.flash{animation:pop .45s}
+/* registration */
+.grpcol{border-radius:.9rem;padding:.6rem;border:2px solid;min-height:6rem;background:#fff}
+.grpcol h3{margin:0 0 .4rem;font-size:.88rem}
+.st{display:inline-flex;align-items:center;gap:.3rem;background:#f5f2ff;border-radius:2rem;padding:.18rem .55rem;margin:.15rem;font-size:.76rem}
+.qrbox{display:grid;place-items:center;background:#fff;border-radius:.8rem;padding:.4rem;border:1px solid #e3ddff}
+.qrbox svg{width:11rem;height:11rem}
+/* quiz */
+.opts{display:grid;gap:.45rem;margin-top:.5rem}
+.opt{font:inherit;text-align:left;border:2px solid #e2dcff;background:#fbfaff;border-radius:.8rem;padding:.55rem .75rem;cursor:pointer;font-size:.9rem;transition:.15s;color:var(--ink)}
+.opt:hover{border-color:var(--tq);background:#f0fdff}
+.opt.sel{border-color:var(--violet);background:#f1edff}
+.opt.right{border-color:var(--ok);background:#e7f8ee}
+.opt.wrong{border-color:var(--bad);background:#fff0f3}
+.opt:disabled{cursor:default}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.3rem 0;padding:.35rem .5rem;border-radius:.6rem;background:#faf8ff}
+.mrow.right{background:#e7f8ee}.mrow.wrong{background:#fff0f3}
+.qbar{height:.45rem;border-radius:1rem;background:#eee9ff;overflow:hidden;margin:.4rem 0}
+.qbar>i{display:block;height:100%;background:linear-gradient(90deg,#12b5c3,#7c5cff);transition:width .1s linear}
+.big-q{font-size:1.15rem;font-weight:700;margin:.3rem 0 .2rem}
+.score{font-size:1.6rem;font-weight:800;color:#b07c00}
+/* misc */
+.ebar{position:absolute;right:.6rem;top:.6rem;bottom:.6rem;width:1.3rem;border-radius:1rem;background:#fff;box-shadow:inset 0 0 0 1px #e3ddff;overflow:hidden}
+.ebar-in{position:absolute;left:0;right:0;transition:all .1s}
+.ebar span{position:absolute;bottom:-.05rem;left:0;right:0;text-align:center;font-size:.6rem;font-weight:700}
+.ebar::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#aaa}
+.ring{width:4.5rem;height:4.5rem}
+.vchips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem}
+.vchip{background:#eefbfc;border:1px solid #bfeef2;border-radius:.7rem;padding:.25rem .55rem;font-size:.78rem;animation:pop .3s}
+.steps{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.6rem}
+.steps button{font:inherit;font-size:.76rem;font-weight:700;border-radius:2rem;border:2px solid #d9d2ff;background:#fff;color:var(--muted);padding:.28rem .7rem;cursor:pointer}
+.steps button.on{background:linear-gradient(180deg,#9a80ff,#6c4cf0);border-color:transparent;color:#fff}
+.tabs{display:flex;gap:.4rem;margin-bottom:.6rem;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:800;font-size:.85rem;border:0;border-radius:.8rem .8rem 0 0;padding:.5rem .9rem;cursor:pointer;color:#fff;opacity:.55}
+.tabs button.on{opacity:1;transform:translateY(-2px);box-shadow:0 .3rem .8rem rgba(0,0,0,.15)}
+.phase{display:flex;gap:.4rem;flex-wrap:wrap}
+.phase button{font:inherit;font-size:.8rem;font-weight:700;border:2px solid #d9d2ff;background:#fff;border-radius:.8rem;padding:.35rem .7rem;cursor:pointer;color:var(--ink)}
+.phase button.on{border-color:var(--tq);background:#e9fcfd}
+.desc{list-style:none;padding:0;margin:.3rem 0}
+.desc li{padding:.25rem .3rem;border-radius:.4rem;font-size:.84rem}
+.desc li.y::before{content:"✔ ";color:var(--ok);font-weight:800}
+.desc li.n::before{content:"✘ ";color:var(--bad);font-weight:800}
+.desc li.w::before{content:"○ ";color:#aaa}
+.tog{font:inherit;font-size:.78rem;font-weight:700;border:2px solid #d9d2ff;background:#fff;border-radius:.5rem;padding:.2rem .5rem;cursor:pointer;color:var(--ink)}
+.tog.on{background:#7c5cff;color:#fff;border-color:#7c5cff}
+.meter{height:.8rem;border-radius:1rem;background:#eee9ff;overflow:hidden}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,#f2b705,#ffd84d);border-radius:1rem;transition:width .8s}
+.code{font-family:Consolas,monospace;font-size:.72rem;word-break:break-all;background:#f6f4ff;border:1px dashed #b9a8ff;border-radius:.6rem;padding:.45rem}
+/* overlays */
+.modal,.overlay{position:fixed;inset:0;z-index:50;background:rgba(30,20,90,.35);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:1rem}
+.hidden{display:none!important}
+.modal-box{background:#fff;border-radius:1.2rem;padding:1.1rem 1.2rem;max-width:34rem;width:100%;max-height:90vh;overflow:auto;box-shadow:0 1.5rem 3rem rgba(30,20,90,.35);animation:pop .25s}
+.tpanel{background:#f7f5ff;border-radius:1.2rem;width:min(1200px,100%);height:min(92vh,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1.5rem 3rem rgba(30,20,90,.35)}
+.tpanel header{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;background:linear-gradient(95deg,#3a24a8,#16a9c4);color:#fff;flex-wrap:wrap}
+.tpanel header h2{margin:0;font-size:1.05rem;flex:1}
+.tpanel .tbody{flex:1;overflow:auto;padding:.9rem}
+.ttabs button{font:inherit;font-size:.8rem;font-weight:700;border:0;border-radius:2rem;padding:.35rem .75rem;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}
+.ttabs button.on{background:#fff;color:#3a24a8}
+#sheet tr{cursor:pointer}#sheet tr:hover td{background:#f0fdff}
+#toast{position:fixed;left:50%;bottom:5rem;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:.4rem;align-items:center;pointer-events:none}
+#toast div{background:#1f1b5c;color:#fff;border-radius:2rem;padding:.5rem 1rem;font-size:.85rem;box-shadow:0 .6rem 1.4rem rgba(0,0,0,.25);animation:pop .25s}
+#pauseBadge{position:fixed;top:4.2rem;left:50%;transform:translateX(-50%);z-index:40;background:linear-gradient(180deg,#ffd84d,#f2b705);color:#4d3300;font-weight:800;border-radius:2rem;padding:.4rem 1rem;box-shadow:0 .5rem 1.2rem rgba(242,183,5,.5)}
+body.paused *{animation-play-state:paused!important}
+.gauge{width:100%;max-width:22rem;display:block;margin:0 auto}
+#printArea{display:none}
+@media print{
+  body{background:#fff!important;display:block!important;overflow:visible!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;color:#000;font-family:Arial,sans-serif}
+  #printArea table{border-collapse:collapse;width:100%}
+  #printArea th,#printArea td{border:1px solid #444;padding:4px 6px;font-size:12px}
+}
+@media (max-width:820px){
+  .brand>div:last-child,#dots{display:none}
+  #top{gap:.4rem;padding:.45rem .5rem}
+  .who select{max-width:9rem}
+  .sh h1{font-size:1.05rem}
+  #ctrl .lbl{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="oyu tl"></div><div class="oyu br"></div>
+
+<div id="app">
+  <header id="top">
+    <div class="brand"><div class="logo">φ</div><div><b>Потенциал и разность потенциалов</b><small>Физика · 8 класс · цель 8.4.1.9</small></div></div>
+    <div id="dots"></div>
+    <div class="who">
+      <select id="whoSel" title="Кто сейчас работает"></select>
+      <span class="pts" id="ptsPill">★ 0 / 12</span>
+      <button class="btn ghost sm" id="btnTeacher" title="Панель учителя">👩‍🏫 <span class="lbl">Учитель</span></button>
+    </div>
+  </header>
+  <main id="main"><div id="stageHead"></div><div id="stage"></div></main>
+  <footer id="ctrl">
+    <button class="btn ghost" id="bPrev">◀ <span class="lbl">Назад</span></button>
+    <button class="btn" id="bNext"><span class="lbl">Далее</span> ▶</button>
+    <button class="btn vio" id="bFull">⛶ <span class="lbl">Полный экран</span></button>
+    <button class="btn goldb" id="bPause">⏸ <span class="lbl">Пауза</span></button>
+    <button class="btn goldb" id="bResume" disabled>▶ <span class="lbl">Продолжить</span></button>
+    <button class="btn red" id="bRestart">↺ <span class="lbl">Начать заново</span></button>
+  </footer>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="teacher" class="overlay hidden">
+  <div class="tpanel">
+    <header>
+      <h2>👩‍🏫 Панель учителя</h2>
+      <div class="ttabs" id="ttabs">
+        <button data-t="sheet" class="on">Оценочный лист</button>
+        <button data-t="students">Ученики и группы</button>
+        <button data-t="connect">QR и коды результатов</button>
+      </div>
+      <button class="btn ghost sm" id="tClose">✕ Закрыть</button>
+    </header>
+    <div class="tbody" id="tbody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="pauseBadge" class="hidden">⏸ Пауза — анимации и таймеры остановлены</div>
+<div id="printArea"></div>
+
+<script>
+/* qrcode-generator 1.4.4 (c) Kazuhiko Arase, MIT License */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+"use strict";
+/* ================= УТИЛИТЫ ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:NaN};
+const near=(a,b)=>isFinite(a)&&Math.abs(a-b)<=Math.max(1e-6,Math.abs(b)*0.01);
+const fmt=(x,d=1)=>{if(!isFinite(x))return '—';let s=(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);if(d>0)s=s.replace(/\.?0+$/,'');return s.replace('.',',').replace('-','−')};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ================= СОСТОЯНИЕ ================= */
+const LS='phys8_potential_lesson_v1';
+const MAX={group:4,pair:3,indiv:5,total:12};
+const GROUPS={1:{name:'Исследователи потенциала',c:'#ff3d7f'},2:{name:'Эксперты электрического поля',c:'#7c5cff'},3:{name:'Мастера формул',c:'#12b5c3'}};
+const STUDENT_MODE=/[?&]student=1/.test(location.search);
+function defState(){return {students:[],cur:null,stage:0,versions:[],groupRes:{},q5:{},visited:[0]}}
+let S;
+try{S=JSON.parse(localStorage.getItem(LS))||defState()}catch(e){S=defState()}
+S=Object.assign(defState(),S);
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const cur=()=>S.students.find(s=>s.id===S.cur)||null;
+const fullName=s=>s.ln+' '+s.fn;
+const byId=id=>S.students.find(s=>s.id===id);
+function autoGroup(){const c=[0,0,0];S.students.forEach(s=>c[s.g-1]++);let m=0;for(let i=1;i<3;i++)if(c[i]<c[m])m=i;return m+1}
+function scores(s){const g=s.group?(s.group.correct+s.group.expl+s.group.part):0;const p=s.pair?s.pair.score:0;const i=s.indiv?s.indiv.score:0;return{g,p,i,t:g+p+i}}
+function hasWork(s){return !!(s.group||s.pair||s.indiv)}
+function grade(t){const r=t/MAX.total;return r>=.85?5:r>=.65?4:r>=.4?3:2}
+function register(fn,ln,g){
+  fn=(fn||'').trim();ln=(ln||'').trim();
+  if(!fn||!ln){toast('Введите имя и фамилию');return null}
+  const ex=S.students.find(s=>s.fn.toLowerCase()===fn.toLowerCase()&&s.ln.toLowerCase()===ln.toLowerCase());
+  if(ex){S.cur=ex.id;save();updateTop();toast('С возвращением, '+ex.fn+'! Повторная регистрация не нужна.');return ex}
+  const s={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),fn,ln,g:g==='auto'?autoGroup():+g,quiz:null,group:null,pair:null,indiv:null,refl:null,ts:Date.now()};
+  S.students.push(s);S.cur=s.id;save();updateTop();
+  toast('Готово! '+s.fn+', ваша группа: '+s.g+' — «'+GROUPS[s.g].name+'». Все этапы открыты.');
+  return s;
+}
+
+/* ================= АНИМАЦИЯ, ТАЙМЕРЫ ================= */
+let paused=false, animFns=[], resizeHooks=[], stageTimers=[], simT=0, lastT=0;
+const addAnim=f=>animFns.push(f);
+function every(fn,ms){const id=setInterval(()=>{if(!paused)fn()},ms);stageTimers.push(id);return id}
+function frame(t){const dt=Math.min(50,t-(lastT||t));lastT=t;if(!paused){simT+=dt;for(const f of animFns){try{f(simT,dt)}catch(e){console.error(e)}}drawBg(simT)}requestAnimationFrame(frame)}
+function fitCanvas(c){const r=c.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return{w:r.width,h:r.height,ctx}}
+function cpos(e,c){const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+
+/* фон: мягкие парящие заряды */
+const bgC=$('#bg');let bgCtx,bgW,bgH,bgP=[];
+function bgResize(){const f=fitCanvas(bgC);bgCtx=f.ctx;bgW=f.w;bgH=f.h;bgP=[];for(let i=0;i<26;i++)bgP.push({x:Math.random()*bgW,y:Math.random()*bgH,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,q:Math.random()<.5?1:-1,r:3+Math.random()*4})}
+function drawBg(t){if(!bgCtx)return;const g=bgCtx;g.clearRect(0,0,bgW,bgH);
+  for(let i=0;i<bgP.length;i++)for(let j=i+1;j<bgP.length;j++){const a=bgP[i],b=bgP[j];if(a.q===b.q)continue;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<140){g.strokeStyle=`rgba(124,92,255,${(1-d/140)*.18})`;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}}
+  for(const p of bgP){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>bgW)p.vx*=-1;if(p.y<0||p.y>bgH)p.vy*=-1;g.fillStyle=p.q>0?'rgba(255,45,111,.28)':'rgba(47,107,255,.28)';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}}
+
+/* орнамент (оюы «қошқар мүйіз», очень деликатно) */
+(function(){const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><g fill='none' stroke='%235b3fe0' stroke-width='6' stroke-linecap='round'><path d='M100 170 C100 120 60 120 55 90 C50 60 85 55 92 75 C97 90 80 95 76 86'/><path d='M100 170 C100 120 140 120 145 90 C150 60 115 55 108 75 C103 90 120 95 124 86'/><path d='M100 120 C80 100 40 110 30 80 C22 50 55 35 62 55'/><path d='M100 120 C120 100 160 110 170 80 C178 50 145 35 138 55'/><circle cx='100' cy='60' r='10'/></g></svg>`;$$('.oyu').forEach(e=>e.style.backgroundImage=`url("data:image/svg+xml,${svg}")`)})();
+
+/* ================= МОДЕЛЬ ПОЛЯ ДЛЯ ХОЛСТОВ ================= */
+function makeField(cv,charges,o={}){
+  const F={cv,o,lines:[],pc:[],w:1,h:1,S:1,ctx:null,heatC:null};
+  F.resize=()=>{const f=fitCanvas(cv);F.w=f.w;F.h=f.h;F.ctx=f.ctx;F.S=Math.min(F.w,F.h);F.pc=charges.map(c=>({x:c.x*F.w,y:c.y*F.h,q:c.q}));F.trace();F.heatC=null};
+  F.R=()=>F.S*0.05;
+  F.phi=(x,y)=>{let s=0;for(const c of F.pc){const r=Math.max(Math.hypot(x-c.x,y-c.y)/F.S,0.06);s+=c.q/r}return s*(o.k||10)};
+  F.E=(x,y)=>{let ex=0,ey=0;for(const c of F.pc){const dx=x-c.x,dy=y-c.y;const r=Math.max(Math.hypot(dx,dy),3);const m=c.q/(r*r*r);ex+=m*dx;ey+=m*dy}return[ex,ey]};
+  F.trace=()=>{F.lines=[];const pos=F.pc.filter(c=>c.q>0),neg=F.pc.filter(c=>c.q<0);const src=pos.length?pos:neg;const sg=pos.length?1:-1;const n=o.n||16;const R=F.R();
+    for(const c of src)for(let k=0;k<n;k++){const a=(k+.5)/n*Math.PI*2;let x=c.x+Math.cos(a)*R,y=c.y+Math.sin(a)*R;const pts=[[x,y]];
+      for(let i=0;i<1200;i++){const[ex,ey]=F.E(x,y);const m=Math.hypot(ex,ey)||1;x+=sg*ex/m*3;y+=sg*ey/m*3;pts.push([x,y]);if(x<-10||y<-10||x>F.w+10||y>F.h+10)break;let hit=false;for(const d of F.pc){if(Math.sign(d.q)!==Math.sign(c.q)&&Math.hypot(x-d.x,y-d.y)<R){hit=true;break}}if(hit)break}
+      const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));F.lines.push({pts,L,len:L[L.length-1],dir:sg})}};
+  F.at=(l,s)=>{let lo=0,hi=l.L.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(l.L[m]<s)lo=m;else hi=m}const p=l.pts[lo],q=l.pts[hi];const d=(l.L[hi]-l.L[lo])||1;const f=(s-l.L[lo])/d;return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]};
+  F.clear=()=>{F.ctx.clearRect(0,0,F.w,F.h)};
+  F.drawLines=(t,alpha=.38,flow=true)=>{const g=F.ctx;g.lineWidth=1.5;g.strokeStyle=`rgba(91,63,224,${alpha})`;
+    for(const l of F.lines){g.beginPath();l.pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+      if(l.len>60){const s=l.dir>0?l.len*.45:l.len*.55;const a=F.at(l,s),b=F.at(l,s+(l.dir>0?6:-6));arrowHead(g,a,b,`rgba(91,63,224,${alpha+.2})`)}}
+    if(flow){for(const l of F.lines){if(l.len<30)continue;for(let s0=0;s0<l.len;s0+=85){let s=(s0+t*.05)%l.len;if(l.dir<0)s=l.len-s;const p=F.at(l,s);g.fillStyle='rgba(242,183,5,.95)';g.shadowColor='#f2b705';g.shadowBlur=6;g.beginPath();g.arc(p[0],p[1],2.3,0,7);g.fill()}}g.shadowBlur=0}};
+  F.drawHeat=(alpha=1)=>{if(!F.heatC){const cs=3,W=Math.ceil(F.w/cs),H=Math.ceil(F.h/cs);const c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');const im=cx.createImageData(W,H);const step=o.step||20,sc=o.scale||70;const vals=new Float32Array(W*H);for(let j=0;j<H;j++)for(let i=0;i<W;i++)vals[j*W+i]=F.phi((i+.5)*cs,(j+.5)*cs);
+      for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=vals[j*W+i];const t=Math.tanh(v/sc);let r,gg,b;
+        if(t>=0){r=244+(255-244)*t;gg=242+(70-242)*t;b=255+(140-255)*t}else{const u=-t;r=244+(40-244)*u;gg=242+(125-242)*u;b=255}
+        const fl=Math.floor(v/step);const nb=i+1<W?vals[j*W+i+1]:v,nd=j+1<H?vals[(j+1)*W+i]:v;if(Math.abs(v)<step*6&&(Math.floor(nb/step)!==fl||Math.floor(nd/step)!==fl)){r*=.72;gg*=.72;b*=.8}
+        const k=(j*W+i)*4;im.data[k]=r;im.data[k+1]=gg;im.data[k+2]=b;im.data[k+3]=255}
+      cx.putImageData(im,0,0);F.heatC=c}
+    const g=F.ctx;g.save();g.globalAlpha=alpha;g.imageSmoothingEnabled=true;g.drawImage(F.heatC,0,0,F.w,F.h);g.restore()};
+  F.drawCharges=t=>{const g=F.ctx;for(const c of F.pc){const R=F.R()*(1+.06*Math.sin(t/300));const col=c.q>0?['#ff86ad','#ff2d6f']:['#8bb6ff','#2f6bff'];const gr=g.createRadialGradient(c.x-R*.35,c.y-R*.35,R*.1,c.x,c.y,R);gr.addColorStop(0,'#fff');gr.addColorStop(.35,col[0]);gr.addColorStop(1,col[1]);g.shadowColor=col[1];g.shadowBlur=20;g.fillStyle=gr;g.beginPath();g.arc(c.x,c.y,R,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#fff';g.font=`bold ${R*1.3}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(c.q>0?'+':'−',c.x,c.y+1)}};
+  return F;
+}
+function arrowHead(g,a,b,col){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);g.fillStyle=col;g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-8*Math.cos(ang-.45),b[1]-8*Math.sin(ang-.45));g.lineTo(b[0]-8*Math.cos(ang+.45),b[1]-8*Math.sin(ang+.45));g.closePath();g.fill()}
+function drawTest(g,x,y,r=11,label){const gr=g.createRadialGradient(x-r*.35,y-r*.35,1,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(.4,'#ffe066');gr.addColorStop(1,'#e0a000');g.shadowColor='#f2b705';g.shadowBlur=16;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.shadowBlur=0;g.fillStyle='#5a3b00';g.font=`bold ${r*1.3}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText('+',x,y+1);if(label){g.font='bold 12px system-ui';g.fillStyle='#5a3b00';g.fillText(label,x,y-r-9)}}
+function drawPt(g,x,y,label,col='#1f1b5c'){g.strokeStyle=col;g.lineWidth=2.5;g.fillStyle='#fff';g.beginPath();g.arc(x,y,7,0,7);g.fill();g.stroke();g.fillStyle=col;g.font='bold 15px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(label,x+14,y-14)}
+function drawArrow(g,x,y,dx,dy,col){g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);g.stroke();arrowHead(g,[x,y],[x+dx,y+dy],col)}
+function sparkBurst(list,x,y,n=26,cols=['#f2b705','#12e0e8','#ff3d7f','#7c5cff']){for(let i=0;i<n;i++){const a=Math.random()*7,v=1.5+Math.random()*4;list.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:rnd(cols)})}}
+function drawSparks(g,list){for(let i=list.length-1;i>=0;i--){const p=list[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.life-=.022;if(p.life<=0){list.splice(i,1);continue}g.globalAlpha=p.life;g.fillStyle=p.c;g.shadowColor=p.c;g.shadowBlur=10;g.beginPath();g.arc(p.x,p.y,2.4,0,7);g.fill()}g.globalAlpha=1;g.shadowBlur=0}
+function zigzag(g,x1,y1,x2,y2,col,a){g.strokeStyle=col;g.globalAlpha=a;g.lineWidth=2.4;g.shadowColor=col;g.shadowBlur=12;g.beginPath();g.moveTo(x1,y1);const n=9;for(let i=1;i<n;i++){const t=i/n;g.lineTo(x1+(x2-x1)*t+(Math.random()-.5)*16,y1+(y2-y1)*t+(Math.random()-.5)*16)}g.lineTo(x2,y2);g.stroke();g.globalAlpha=1;g.shadowBlur=0}
+
+/* ================= ЭТАПЫ ================= */
+const STAGES=[
+ {t:'Организационный момент и психологический настрой',m:3,r:s1},
+ {t:'Регистрация учащихся и распределение по группам',m:3,r:s2},
+ {t:'Актуализация знаний: «Вспомним, что мы знаем»',m:5,r:s3},
+ {t:'Введение в новую тему: «Тайна электрического поля»',m:5,r:s4},
+ {t:'Объяснение нового материала',m:10,r:s5},
+ {t:'Групповая работа',m:7,r:s6},
+ {t:'Парная работа: «Подумай — обсуди в паре — поделись»',m:5,r:s7},
+ {t:'Индивидуальная работа: «Знатоки физики»',m:5,r:s8},
+ {t:'Закрепление и оценивание',m:1,r:s9},
+ {t:'Рефлексия и домашнее задание',m:1,r:s10},
+];
+let stageElapsed=0;
+const stage=$('#stage');
+function go(i){
+  i=Math.max(0,Math.min(STAGES.length-1,i));
+  animFns=[];resizeHooks=[];stageTimers.forEach(clearInterval);stageTimers=[];
+  S.stage=i;if(!S.visited.includes(i))S.visited.push(i);save();stageElapsed=0;
+  stage.innerHTML='';STAGES[i].r();renderHead();renderDots();
+  $('#main').scrollTop=0;if(document.body.classList.contains('compact'))window.scrollTo(0,0);
+  requestAnimationFrame(()=>resizeHooks.forEach(f=>f()));
+  $('#bPrev').disabled=i===0;$('#bNext').disabled=i===STAGES.length-1;
+}
+function renderHead(){const i=S.stage,st=STAGES[i];const m=Math.floor(stageElapsed/60),s=Math.floor(stageElapsed%60);
+  $('#stageHead').innerHTML=`<div class="sh"><span class="num">Этап ${i+1} из ${STAGES.length}</span><h1>${st.t}</h1><span class="tm ${stageElapsed>st.m*60?'over':''}" id="tm">⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} / ${st.m} мин</span></div>`}
+function renderDots(){$('#dots').innerHTML=STAGES.map((s,i)=>`<button class="${i===S.stage?'on':''} ${S.visited.includes(i)&&i!==S.stage?'done':''}" title="${i+1}. ${esc(s.t)}" data-i="${i}">${i+1}</button>`).join('');$$('#dots button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+setInterval(()=>{if(paused)return;stageElapsed++;const el=$('#tm');if(el){const st=STAGES[S.stage];const m=Math.floor(stageElapsed/60),s=stageElapsed%60;el.textContent=`⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} / ${st.m} мин`;el.classList.toggle('over',stageElapsed>st.m*60)}},1000);
+
+function updateTop(){
+  const sel=$('#whoSel');const c=cur();
+  sel.innerHTML=`<option value="">— кто работает? —</option>`+S.students.map(s=>`<option value="${s.id}" ${s.id===S.cur?'selected':''}>${esc(fullName(s))} · гр.${s.g}</option>`).join('')+`<option value="__new">＋ Новый ученик</option>`;
+  $('#ptsPill').textContent=c?`★ ${scores(c).t} / ${MAX.total}`:'★ — / 12';
+  $('#ptsPill').title=c?'Баллы ученика: '+fullName(c):'Выберите ученика';
+}
+$('#whoSel').onchange=e=>{const v=e.target.value;if(v==='__new'){S.cur=null;save();updateTop();go(1);return}S.cur=v||null;save();updateTop();go(S.stage)};
+
+/* ---------- ЭТАП 1 ---------- */
+function s1(){
+  const M=[
+    ['⚡','Энергия','#ff3d7f','Твоя энергия сегодня — как заряженный конденсатор: накоплена и готова к работе!'],
+    ['🔋','Заряд','#f2b705','Батарея знаний заряжена на 100%. Сегодня тратим её с пользой!'],
+    ['💡','Идея','#12b5c3','Каждая твоя идея — искра. Из одной искры может вспыхнуть открытие!'],
+    ['🧲','Притяжение','#7c5cff','Знания притягиваются к тем, кто задаёт вопросы. Спрашивай смело!'],
+    ['🌩️','Смелость','#2f6bff','Не бойся ошибок: молния тоже сначала ищет путь, а потом сверкает!'],
+    ['🤝','Команда','#14a053','Вместе мы — замкнутая цепь: когда работает каждый, загорается свет!'],
+    ['🚀','Потенциал','#e05a00','У тебя огромный потенциал! А что это слово значит в физике — узнаем сегодня.'],
+  ];
+  stage.innerHTML=`<div class="g2">
+   <div class="card mood" id="mood"><canvas id="c1"></canvas>
+     <div class="orb"><div><b>⚡</b>Электрическое<br>настроение</div></div>
+     ${M.map((m,i)=>`<button class="mb" data-i="${i}" style="background:linear-gradient(180deg,${m[2]}cc,${m[2]})"><span class="ic">${m[0]}</span>${m[1]}</button>`).join('')}
+     <div class="phrase" id="phrase">Нажми на любую кнопку — и получи заряд настроения! ✨</div>
+   </div>
+   <div class="card tilt">
+     <h2>Добрый день, юные физики! 👋</h2>
+     <p class="small">Сегодня мы раскроем тайну электрического поля и узнаем, почему у одного и того же заряда в разных точках поля разная энергия.</p>
+     <div class="def"><b>Цель урока (8.4.1.9):</b> объяснять физический смысл потенциала и разности потенциалов электрического поля.</div>
+     <h3>Маршрут урока</h3>
+     <ol class="small" style="margin:.2rem 0;padding-left:1.2rem;columns:2;column-gap:1.2rem">${STAGES.map(s=>`<li>${esc(s.t.split(':')[0])}</li>`).join('')}</ol>
+     <div class="fb info">Выберите кнопку настроения, затем нажмите <b>«Далее ▶»</b>.</div>
+   </div></div>`;
+  const box=$('#mood'),cv=$('#c1');let g,w,h,sp=[],arcs=[];
+  const place=()=>{const f=fitCanvas(cv);g=f.ctx;w=f.w;h=f.h;$$('.mb',box).forEach((b,i)=>{const a=-Math.PI/2+i/M.length*Math.PI*2;b.style.left=(50+Math.cos(a)*37)+'%';b.style.top=(42+Math.sin(a)*31)+'%'})};
+  resizeHooks.push(place);
+  $$('.mb',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const ph=$('#phrase');ph.textContent=M[i][0]+' '+M[i][3];ph.classList.remove('flash');void ph.offsetWidth;ph.classList.add('flash');ph.style.borderColor=M[i][2];
+    const br=b.getBoundingClientRect(),cr=cv.getBoundingClientRect();const x=br.left+br.width/2-cr.left,y=br.top+br.height/2-cr.top;sparkBurst(sp,x,y,40,[M[i][2],'#f2b705','#12e0e8']);arcs.push({x,y,c:M[i][2],life:1})});
+  addAnim(t=>{if(!g)return;g.clearRect(0,0,w,h);const ox=w*.5,oy=h*.42;for(let i=arcs.length-1;i>=0;i--){const a=arcs[i];zigzag(g,ox,oy,a.x,a.y,a.c,a.life);a.life-=.03;if(a.life<=0)arcs.splice(i,1)}
+    if(Math.random()<.04){const a=Math.random()*7;zigzag(g,ox,oy,ox+Math.cos(a)*w*.12,oy+Math.sin(a)*h*.17,'#7c5cff',.5)}drawSparks(g,sp)});
+}
+
+/* ---------- ЭТАП 2 ---------- */
+function lessonURL(){return location.origin+location.pathname+'?student=1'}
+function qrSVG(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return '<p class="bad small">Ссылка слишком длинная для QR-кода.</p>'}}
+function qrBlock(){
+  const online=/^https?:$/.test(location.protocol);
+  if(online){const u=lessonURL();return `<div class="qrbox">${qrSVG(u)}</div><div class="small" style="margin-top:.4rem;word-break:break-all">🔗 ${esc(u)}</div><button class="btn ghost sm" data-copy="${esc(u)}" style="margin-top:.3rem">Скопировать ссылку</button>`}
+  return `<div class="fb info small" style="margin-top:0">Файл открыт <b>локально</b> (file://). Телефоны учеников не могут открыть файл с этого компьютера, поэтому QR-код для такого адреса был бы нерабочим — и мы его не показываем.<br><br>Чтобы вход с телефонов работал, разместите этот HTML-файл в интернете (например, GitHub Pages или Netlify Drop) и откройте урок по ссылке — QR-код появится здесь автоматически. Либо вставьте ссылку сюда:</div>
+   <div class="row"><input type="text" id="qrUrl" placeholder="https://…/urok.html" style="flex:1;min-width:8rem"><button class="btn sm" id="qrMake">Создать QR</button></div><div id="qrOut" style="margin-top:.4rem"></div>`;
+}
+function bindQr(root){
+  $$('[data-copy]',root).forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('Ссылка скопирована'),()=>toast('Скопируйте ссылку вручную'))});
+  const mk=$('#qrMake',root);if(mk)mk.onclick=()=>{let u=$('#qrUrl',root).value.trim();if(!/^https?:\/\//.test(u)){toast('Ссылка должна начинаться с https://');return}u+=(u.includes('?')?'&':'?')+'student=1';$('#qrOut',root).innerHTML=`<div class="qrbox">${qrSVG(u)}</div><div class="small" style="word-break:break-all">${esc(u)}</div>`};
+}
+function s2(){
+  const c=cur();
+  stage.innerHTML=`<div class="g3">
+   <div class="card tilt">
+     <h2>📝 Вход в урок ${STUDENT_MODE?'<span class="tag">режим ученика</span>':''}</h2>
+     <div id="regArea"></div>
+   </div>
+   <div class="card">
+     <h2>👥 Группы</h2>
+     <div id="grpArea" style="display:grid;gap:.5rem"></div>
+     <div class="row"><button class="btn ghost sm" id="reshuffle">🔀 Распределить всех заново</button></div>
+   </div>
+   <div class="card">
+     <h2>📱 Вход с телефона</h2>
+     ${qrBlock()}
+     <div class="warn small"><b>Честно об ограничении.</b> Один HTML-файл без сервера не может передавать данные между устройствами в реальном времени. Ученик, вошедший с телефона, работает на своём устройстве; после теста он получает <b>код результата</b>, который учитель вставляет в «Панель учителя → QR и коды». Для автоматической синхронизации нужен backend (например, Firebase) — см. там же.</div>
+   </div></div>`;
+  const ra=$('#regArea');
+  function drawReg(){const c=cur();
+    if(c){ra.innerHTML=`<div class="fb ok" style="font-size:.95rem">✅ Вы вошли как <b>${esc(fullName(c))}</b><br>Группа ${c.g}: «${GROUPS[c.g].name}»</div><p class="small">Данные сохранены до конца урока — повторно входить не нужно. Все этапы открыты.</p><div class="row"><button class="btn" id="goOn">Перейти к уроку ▶</button><button class="btn ghost sm" id="another">Зарегистрировать другого ученика</button></div>`;
+      $('#goOn').onclick=()=>go(2);$('#another').onclick=()=>{S.cur=null;save();updateTop();drawReg()};return}
+    ra.innerHTML=`<p class="small">Введите данные <b>один раз</b> — они сохранятся до конца урока.</p>
+      <label>Фамилия<br><input type="text" id="rLn" autocomplete="family-name" style="width:100%"></label><br><br>
+      <label>Имя<br><input type="text" id="rFn" autocomplete="given-name" style="width:100%"></label><br><br>
+      <label>Группа<br><select id="rG" style="width:100%"><option value="auto">Распределить автоматически</option><option value="1">1 — ${GROUPS[1].name}</option><option value="2">2 — ${GROUPS[2].name}</option><option value="3">3 — ${GROUPS[3].name}</option></select></label>
+      <div class="row"><button class="btn" id="rGo">⚡ Войти в урок</button></div>`;
+    $('#rGo').onclick=()=>{if(register($('#rFn').value,$('#rLn').value,$('#rG').value)){drawReg();drawGrp()}};
+    $('#rFn').onkeydown=$('#rLn').onkeydown=e=>{if(e.key==='Enter')$('#rGo').click()}}
+  function drawGrp(){$('#grpArea').innerHTML=[1,2,3].map(g=>{const m=S.students.filter(s=>s.g===g);return `<div class="grpcol" style="border-color:${GROUPS[g].c}"><h3 style="color:${GROUPS[g].c}">Группа ${g}. ${GROUPS[g].name} <span class="tag">${m.length}</span></h3>${m.map(s=>`<span class="st">👤 ${esc(fullName(s))}</span>`).join('')||'<span class="hint">пока никого</span>'}</div>`}).join('')}
+  drawReg();drawGrp();bindQr(stage);
+  $('#reshuffle').onclick=()=>confirmBox('Перераспределить всех учеников по трём группам случайным образом (поровну)?',()=>{const a=[...S.students].sort(()=>Math.random()-.5);a.forEach((s,i)=>s.g=i%3+1);save();drawGrp();drawReg();updateTop();toast('Группы распределены заново')});
+}
+
+/* ---------- ЭТАП 3: БЛИЦ ---------- */
+const QUIZ=[
+ {t:'single',topic:'Электрический заряд',q:'В каких единицах измеряется электрический заряд в СИ?',o:['Вольт (В)','Кулон (Кл)','Ньютон (Н)','Джоуль (Дж)'],a:1,e:'Электрический заряд измеряют в кулонах (Кл).'},
+ {t:'tf',topic:'Взаимодействие зарядов',q:'Одноимённые заряды притягиваются друг к другу.',a:false,e:'Одноимённые заряды отталкиваются, а разноимённые — притягиваются.'},
+ {t:'single',topic:'Электрическое поле',q:'Электрическое поле — это…',o:['вещество, из которого состоят заряженные тела','особый вид материи, который существует вокруг заряженных тел и действует на другие заряды','поток электронов в проводнике','сила, с которой Земля притягивает заряды'],a:1,e:'Электрическое поле — особый вид материи: его создают заряды, и оно действует на другие заряды с некоторой силой.'},
+ {t:'match',topic:'Величины и единицы',q:'Установите соответствие между величиной и её единицей в СИ.',pairs:[['Электрический заряд q','Кл'],['Напряжённость поля E','Н/Кл'],['Сила F','Н'],['Работа A','Дж']],opts:['Кл','Н/Кл','Н','Дж','В'],e:'q — Кл; E — Н/Кл; F — Н; A — Дж.'},
+ {t:'tf',topic:'Напряжённость',q:'Напряжённость — силовая характеристика поля, она равна E = F / q.',a:true,e:'Верно: напряжённость равна силе, действующей на единичный положительный пробный заряд.'},
+ {t:'quick',topic:'Линии напряжённости',q:'Линии напряжённости начинаются на … зарядах (одно слово).',check:v=>/положит/i.test(v),ans:'положительных',e:'Линии напряжённости начинаются на положительных зарядах и заканчиваются на отрицательных.'},
+ {t:'single',topic:'Работа электрического поля',q:'Поле перемещает положительный заряд в направлении действующей на него силы. Работа поля при этом…',o:['положительна','отрицательна','равна нулю','не зависит от перемещения'],a:0,e:'Сила и перемещение направлены одинаково, поэтому работа поля положительна.'},
+ {t:'quick',topic:'Напряжённость',q:'На заряд q = 2 Кл действует сила F = 6 Н. Чему равна напряжённость E (в Н/Кл)?',check:v=>near(num(v),3),ans:'3 Н/Кл',e:'E = F / q = 6 Н : 2 Кл = 3 Н/Кл.'},
+];
+function s3(){
+  const st={i:0,score:0,answered:false};let qt=null;
+  const c=cur();
+  stage.innerHTML=`<div class="g2"><div class="card" id="qz"></div>
+   <div class="card tilt"><h2>Блиц-викторина ⚡</h2>
+    <p class="small">Отвечает: <b>${c?esc(fullName(c)):'весь класс (ученик не выбран)'}</b></p>
+    <div class="score" id="qs">0 / ${QUIZ.length}</div><div class="qbar"><i id="qp" style="width:0"></i></div>
+    <h3>Типы заданий</h3><ul class="tight small"><li>выбор одного ответа</li><li>установление соответствия</li><li>верно / неверно</li><li>быстрый ответ (на время)</li></ul>
+    <h3>Повторяем</h3><div class="vchips">${['Электрический заряд','Электрическое поле','Напряжённость','Взаимодействие зарядов','Работа поля'].map(x=>`<span class="vchip">${x}</span>`).join('')}</div>
+   </div></div>`;
+  const box=$('#qz');
+  const typeName={single:'Выбор ответа',tf:'Верно или неверно',match:'Соответствие',quick:'Быстрый ответ'};
+  function upd(){$('#qs').textContent=st.score+' / '+QUIZ.length;$('#qp').style.width=(st.i/QUIZ.length*100)+'%'}
+  function result(ok,q){st.answered=true;if(qt){clearInterval(qt);qt=null}if(ok)st.score++;upd();
+    box.insertAdjacentHTML('beforeend',`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ Правильно! +1 балл':'❌ Неправильно.'} ${!ok&&q.t!=='single'&&q.t!=='match'?'<br><b>Правильный ответ:</b> '+(q.t==='tf'?(q.a?'Верно':'Неверно'):q.ans):''}<br>${q.e}</div>
+      <div class="row"><button class="btn" id="qn">${st.i<QUIZ.length-1?'Следующий вопрос ▶':'Показать итог'}</button></div>`);
+    $('#qn').onclick=()=>{st.i++;st.i<QUIZ.length?show():finish()}}
+  function show(){st.answered=false;const q=QUIZ[st.i];upd();
+    let h=`<div class="row" style="margin-top:0"><span class="tag">Вопрос ${st.i+1} из ${QUIZ.length}</span><span class="tag" style="background:#e6fbfd;color:#0b8f9b">${typeName[q.t]}</span><span class="tag" style="background:#fff4cc;color:#7a5200">${q.topic}</span></div><div class="big-q">${q.q}</div>`;
+    if(q.t==='single')h+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}</div>`;
+    if(q.t==='tf')h+=`<div class="opts" style="grid-template-columns:1fr 1fr"><button class="opt" data-v="1" style="text-align:center;font-weight:800">✔ Верно</button><button class="opt" data-v="0" style="text-align:center;font-weight:800">✘ Неверно</button></div>`;
+    if(q.t==='match')h+=q.pairs.map((p,i)=>`<div class="mrow" id="mr${i}"><span>${p[0]}</span><select data-i="${i}"><option value="">—</option>${q.opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('')+`<div class="row"><button class="btn" id="qc">Проверить</button></div>`;
+    if(q.t==='quick')h+=`<div class="qbar"><i id="qtb" style="width:100%;background:linear-gradient(90deg,#f2b705,#ff3d7f)"></i></div><div class="row"><input type="text" id="qa" placeholder="Ваш ответ" style="flex:1"><button class="btn" id="qc">Ответить</button></div><div class="hint">На ответ — 25 секунд</div>`;
+    box.innerHTML=h;
+    if(q.t==='single')$$('.opt',box).forEach(b=>b.onclick=()=>{if(st.answered)return;const i=+b.dataset.i;$$('.opt',box).forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add('right')});if(i!==q.a)b.classList.add('wrong');result(i===q.a,q)});
+    if(q.t==='tf')$$('.opt',box).forEach(b=>b.onclick=()=>{if(st.answered)return;const v=b.dataset.v==='1';$$('.opt',box).forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===q.a)x.classList.add('right')});if(v!==q.a)b.classList.add('wrong');result(v===q.a,q)});
+    if(q.t==='match')$('#qc').onclick=()=>{if(st.answered)return;let all=true;q.pairs.forEach((p,i)=>{const s=$(`select[data-i="${i}"]`,box);const ok=s.value===p[1];all=all&&ok;$('#mr'+i).classList.add(ok?'right':'wrong');s.disabled=true;if(!ok)$('#mr'+i).insertAdjacentHTML('beforeend',`<b class="ok">→ ${p[1]}</b>`)});$('#qc').disabled=true;result(all,q)};
+    if(q.t==='quick'){let left=25;const inp=$('#qa');inp.focus();const fin=()=>{if(st.answered)return;inp.disabled=true;$('#qc').disabled=true;result(q.check(inp.value.trim()),q)};$('#qc').onclick=fin;inp.onkeydown=e=>{if(e.key==='Enter')fin()};
+      qt=every(()=>{left-=.1;const b=$('#qtb');if(b)b.style.width=Math.max(0,left/25*100)+'%';if(left<=0){clearInterval(qt);qt=null;if(!st.answered){inp.value=inp.value||'(время вышло)';fin()}}},100)}
+  }
+  function finish(){$('#qp').style.width='100%';const c=cur();if(c){c.quiz={score:st.score,max:QUIZ.length};save()}
+    box.innerHTML=`<h2>Итог блиц-викторины</h2><div class="score" style="font-size:3rem">${st.score} / ${QUIZ.length}</div><div class="meter"><i style="width:${st.score/QUIZ.length*100}%"></i></div>
+     <p>${st.score>=7?'🔥 Отлично! Знания заряжены полностью.':st.score>=5?'👍 Хорошо! Есть небольшие «утечки заряда» — повторим.':'💡 Нужно повторить основные понятия. Вспомните ответы выше.'}</p>
+     ${c?`<p class="small">Результат сохранён для ученика <b>${esc(fullName(c))}</b> (виден в оценочном листе, в карточке ученика).</p>`:''}
+     <div class="row"><button class="btn ghost" id="qr2">↺ Пройти ещё раз</button><button class="btn" id="qn2">К новой теме ▶</button></div>`;
+    $('#qr2').onclick=()=>s3reset();$('#qn2').onclick=()=>go(3)}
+  function s3reset(){st.i=0;st.score=0;show()}
+  show();
+}
+
+/* ---------- ЭТАП 4: ТАЙНА ПОЛЯ ---------- */
+function s4(){
+  stage.innerHTML=`<div class="g2">
+   <div class="card"><div class="cvwrap"><canvas id="c4"></canvas>
+      <div class="chips"><span class="chip">φ в точке = <b id="r4p">0</b> В</span><span class="chip">Wₚ = <b id="r4w">0</b> Дж</span><span class="chip gold">A<sub>поля</sub> (из A) = <b id="r4a">0</b> Дж</span></div>
+      <div class="ebar" title="Потенциальная энергия пробного заряда"><div class="ebar-in" id="r4bar"></div><span>Wₚ</span></div></div>
+     <div class="row"><button class="btn" id="b4m">▶ Переместить заряд A → B</button><button class="btn ghost" id="b4r">↺ Вернуть в A</button><span class="hint">Пробный заряд q = +0,1 Кл можно перетаскивать. Значения модели условные.</span></div>
+   </div>
+   <div class="card tilt">
+     <h2>🔍 Проблемный вопрос</h2>
+     <div class="def" style="font-size:1.02rem"><b>Почему заряд, находящийся в разных точках электрического поля, может обладать разной потенциальной энергией?</b></div>
+     <div class="row" style="margin-top:.2rem"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#eee9ff" stroke-width="5"/><circle id="ringP" cx="20" cy="20" r="17" fill="none" stroke="#12b5c3" stroke-width="5" stroke-dasharray="106.8" stroke-dashoffset="0" transform="rotate(-90 20 20)" stroke-linecap="round"/><text id="ringT" x="20" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#1f1b5c">60</text></svg>
+       <div><b>Время подумать</b><div class="hint">Наблюдайте за энергией заряда и предлагайте версии</div><button class="btn sm" id="thinkGo" style="margin-top:.3rem">⏱ Запустить 60 секунд</button></div></div>
+     <div class="row"><input type="text" id="ver" placeholder="Наша версия…" style="flex:1"><button class="btn vio sm" id="verAdd">Добавить</button></div>
+     <div class="vchips" id="vers"></div>
+     <div class="row"><button class="btn ghost sm" id="hint4">💡 Подсказка</button><button class="btn goldb sm" id="ans4" disabled>Открыть ответ</button><a href="#" class="hint" id="ansNow">открыть сейчас (учитель)</a></div>
+     <div id="out4"></div>
+   </div></div>`;
+  const cv=$('#c4');const F=makeField(cv,[{x:.2,y:.55,q:1},{x:.72,y:.55,q:-1}],{n:14});
+  const A={x:.33,y:.3},B={x:.6,y:.3};let T={x:A.x,y:A.y},drag=false,move=null;const q=0.1;
+  resizeHooks.push(F.resize);
+  const P=p=>[p.x*F.w,p.y*F.h];
+  function info(){const[x,y]=P(T),[ax,ay]=P(A);const ph=F.phi(x,y),w=q*ph,w0=q*F.phi(ax,ay);$('#r4p').textContent=fmt(ph);$('#r4w').textContent=fmt(w,2);$('#r4a').textContent=fmt(w0-w,2);
+    const f=Math.max(-1,Math.min(1,w/12));const bar=$('#r4bar');if(f>=0){bar.style.top=(50-f*50)+'%';bar.style.bottom='50%';bar.style.background='linear-gradient(180deg,#ff2d6f,#ff86ad)'}else{bar.style.top='50%';bar.style.bottom=(50+f*50)+'%';bar.style.background='linear-gradient(180deg,#8bb6ff,#2f6bff)'}}
+  addAnim(t=>{if(!F.ctx)return;F.clear();F.drawHeat(.55);F.drawLines(t,.32);F.drawCharges(t);const[ax,ay]=P(A),[bx,by]=P(B);
+    g4dash(F.ctx,ax,ay,bx,by);drawPt(F.ctx,ax,ay,'A');drawPt(F.ctx,bx,by,'B');
+    if(move){move.k=Math.min(1,move.k+.006);const e=move.k<.5?2*move.k*move.k:1-Math.pow(-2*move.k+2,2)/2;T.x=A.x+(B.x-A.x)*e;T.y=A.y+(B.y-A.y)*e;if(move.k>=1)move=null}
+    const[x,y]=P(T);const[ex,ey]=F.E(x,y);const m=Math.hypot(ex,ey)||1;drawArrow(F.ctx,x,y,ex/m*38,ey/m*38,'#e0a000');drawTest(F.ctx,x,y,11,'q');info()});
+  cv.onpointerdown=e=>{const p=cpos(e,cv);const[x,y]=P(T);if(Math.hypot(p.x-x,p.y-y)<30){drag=true;move=null;cv.setPointerCapture(e.pointerId)}};
+  cv.onpointermove=e=>{if(!drag)return;const p=cpos(e,cv);let nx=Math.max(.03,Math.min(.97,p.x/F.w)),ny=Math.max(.05,Math.min(.95,p.y/F.h));for(const c of F.pc){const d=Math.hypot(nx*F.w-c.x,ny*F.h-c.y);if(d<F.R()*1.8)return}T.x=nx;T.y=ny};
+  cv.onpointerup=()=>drag=false;
+  $('#b4m').onclick=()=>{T={x:A.x,y:A.y};move={k:0}};$('#b4r').onclick=()=>{move=null;T={x:A.x,y:A.y}};
+  /* мышление */
+  let left=60,run=false;const ring=()=>{$('#ringP').setAttribute('stroke-dashoffset',106.8*(1-left/60));$('#ringT').textContent=Math.ceil(left)};
+  $('#thinkGo').onclick=()=>{if(run)return;run=true;left=60;ring();const id=every(()=>{left-=.1;ring();if(left<=0){clearInterval(id);run=false;$('#ans4').disabled=false;toast('Время вышло! Можно открыть ответ.')}},100)};
+  const drawV=()=>{$('#vers').innerHTML=S.versions.map(v=>`<span class="vchip">💬 ${esc(v)}</span>`).join('')||'<span class="hint">Версий пока нет</span>'};drawV();
+  $('#verAdd').onclick=()=>{const v=$('#ver').value.trim();if(!v)return;S.versions.push(v);save();$('#ver').value='';drawV()};$('#ver').onkeydown=e=>{if(e.key==='Enter')$('#verAdd').click()};
+  $('#hint4').onclick=()=>{$('#out4').innerHTML=`<div class="fb info">💡 Переместите заряд из A в B и из другой точки в B. Где поле совершает большую работу? Связана ли эта работа с положением заряда?</div>`};
+  const reveal=()=>{$('#out4').innerHTML=`<div class="fb ok"><b>Ответ.</b> Поле действует на заряд силой и, перемещая его, совершает работу. Из разных точек поля до одного и того же места (нулевого уровня) поле совершает <b>разную работу</b>, поэтому запас энергии заряда зависит от того, <b>где</b> он находится.<br>Но Wₚ зависит ещё и от величины заряда. Чтобы описать <b>саму точку поля</b>, вводят новую величину — <b>потенциал</b> φ = Wₚ / q.</div>`};
+  $('#ans4').onclick=reveal;$('#ansNow').onclick=e=>{e.preventDefault();reveal()};
+}
+function g4dash(g,x1,y1,x2,y2){g.save();g.setLineDash([6,6]);g.strokeStyle='rgba(31,27,92,.45)';g.lineWidth=2;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore()}
+
+/* ---------- ЭТАП 5: ТЕОРИЯ ---------- */
+function s5(){
+  const names=['1. Потенциал','2. Карта потенциалов','3. Две точки поля','4. Разность потенциалов','5. Физический смысл'];
+  let step=0;
+  stage.innerHTML=`<div class="steps" id="steps">${names.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('')}</div>
+   <div class="g2e"><div class="card" id="th"></div><div class="card"><div class="cvwrap"><canvas id="c5"></canvas><div class="chips" id="ch5"></div></div><div class="row" id="ctl5"></div></div></div>
+   <div class="row" style="justify-content:space-between"><button class="btn ghost" id="sp">◀ Предыдущий шаг</button><button class="btn vio" id="sn">Следующий шаг ▶</button></div>`;
+  const cv=$('#c5');let F=null,P={A:{x:.32,y:.32},B:{x:.68,y:.68}},drag=null,probe=null,mv=null,parts=[];
+  function scene(){
+    if(step===0)F=makeField(cv,[{x:.18,y:.5,q:1}],{n:16});
+    else if(step===4)F=makeField(cv,[{x:.22,y:.5,q:1},{x:.78,y:.5,q:-1}],{n:14});
+    else F=makeField(cv,[{x:.25,y:.5,q:1},{x:.75,y:.5,q:-1}],{n:12});
+    F.resize();parts=[];
+  }
+  resizeHooks.push(()=>{if(F)F.resize()});
+  const T=[
+`<h2>Потенциал электрического поля</h2>
+<div class="def"><b>Потенциал</b> — физическая величина, равная потенциальной энергии, приходящейся на <b>единичный положительный заряд</b> в данной точке электрического поля.</div>
+<div class="formula"><span style="animation-delay:.1s">φ</span> <span style="animation-delay:.5s">=</span> <span class="frac" style="animation-delay:.9s"><i>W<sub>p</sub></i><i>q</i></span></div>
+<ul class="tight small"><li><b>φ</b> — потенциал, <b>[φ] = 1 В</b> (вольт)</li><li><b>W<sub>p</sub></b> — потенциальная энергия заряда в точке, Дж</li><li><b>q</b> — электрический заряд, Кл</li></ul>
+<div class="formula" style="font-size:1.25rem"><span style="animation-delay:1.3s">1 В = 1 Дж / 1 Кл</span></div>
+<table class="t" id="tq"><tr><th>q, Кл</th><th>Wₚ в точке P, Дж</th><th>Wₚ / q, В</th></tr><tr><td>0,1</td><td>5</td><td><b>50</b></td></tr><tr><td>0,2</td><td>10</td><td><b>50</b></td></tr><tr><td>0,3</td><td>15</td><td><b>50</b></td></tr></table>
+<p class="small">Заряд больше — энергия больше, а <b>отношение Wₚ/q одинаково</b>. Значит, потенциал характеризует <b>саму точку поля</b> и не зависит от пробного заряда.</p>
+<p class="hint">Потенциал отсчитывают от выбранного нулевого уровня (обычно — бесконечно удалённая точка или Земля).</p>`,
+`<h2>Визуальная карта потенциалов</h2>
+<p class="small">Цвет показывает потенциал в каждой точке поля двух зарядов:</p>
+<ul class="tight small"><li>🟥 возле <b>положительного</b> заряда потенциал высокий (φ &gt; 0);</li><li>🟦 возле <b>отрицательного</b> — низкий (φ &lt; 0);</li><li>⚪ посередине φ = 0 (нулевой уровень — бесконечность).</li></ul>
+<div class="def">Тонкие тёмные линии соединяют точки с <b>одинаковым потенциалом</b> — это эквипотенциальные линии.</div>
+<div class="def">Линии напряжённости (стрелки) направлены в сторону <b>уменьшения</b> потенциала.</div>
+<p class="small">👆 Коснитесь карты или проведите по ней — увидите потенциал в этой точке.</p>`,
+`<h2>Сравним потенциалы двух точек</h2>
+<p class="small">Перетаскивайте точки <b>A</b> и <b>B</b>. Значения обновляются сразу.</p>
+<div class="formula" style="font-size:1.4rem">U<sub>AB</sub> = φ<sub>A</sub> − φ<sub>B</sub></div>
+<table class="t"><tr><th>φ<sub>A</sub>, В</th><th>φ<sub>B</sub>, В</th><th>U<sub>AB</sub>, В</th></tr><tr><td id="pa">—</td><td id="pb">—</td><td id="pu"><b>—</b></td></tr></table>
+<div class="fb info" id="cmp"></div>`,
+`<h2>Разность потенциалов</h2>
+<div class="def"><b>Разность потенциалов</b> между двумя точками поля показывает, какую <b>работу совершает поле при перемещении единичного положительного заряда</b> из одной точки в другую.</div>
+<div class="formula"><span style="animation-delay:.1s">U</span> <span style="animation-delay:.4s">=</span> <span style="animation-delay:.7s">φ<sub>1</sub> − φ<sub>2</sub></span> <span style="animation-delay:1.1s">=</span> <span class="frac" style="animation-delay:1.4s"><i>A<sub>12</sub></i><i>q</i></span></div>
+<ul class="tight small"><li><b>U</b> — разность потенциалов, В; <b>φ<sub>1</sub>, φ<sub>2</sub></b> — потенциалы точек</li><li><b>A<sub>12</sub></b> — работа поля при перемещении заряда из 1 в 2, Дж; <b>q</b> — заряд, Кл</li></ul>
+<div class="formula" style="font-size:1.2rem"><span style="animation-delay:1.8s">A<sub>12</sub> = q(φ<sub>1</sub> − φ<sub>2</sub>) = qU = W<sub>p1</sub> − W<sub>p2</sub></span></div>
+<p class="small"><b>1 В</b> — разность потенциалов, при которой поле совершает работу <b>1 Дж</b>, перемещая заряд <b>1 Кл</b>. В электрических цепях эту величину называют <b>напряжением</b>.</p>
+<div class="fb info" id="wk">Нажмите «Переместить заряд», чтобы увидеть работу поля.</div>`,
+`<h2>Физический смысл</h2>
+<div class="def">⚡ <b>Потенциал</b> — энергетическая характеристика <b>точки</b> поля: сколько потенциальной энергии приходится на каждый кулон положительного заряда.</div>
+<div class="def">⚡ <b>Разность потенциалов</b> характеризует <b>две точки</b> поля: работу поля по перемещению единичного положительного заряда между ними.</div>
+<div class="warn"><b>Не путайте!</b> Потенциальная энергия Wₚ = qφ зависит от заряда, а потенциал φ = Wₚ/q — нет.</div>
+<table class="t"><tr><th>Величина</th><th>Формула</th><th>Ед.</th><th>Зависит от q?</th></tr>
+<tr><td>Потенциальная энергия</td><td>Wₚ = qφ</td><td>Дж</td><td>да</td></tr><tr><td>Потенциал</td><td>φ = Wₚ / q</td><td>В</td><td>нет</td></tr><tr><td>Разность потенциалов</td><td>U = φ₁ − φ₂ = A₁₂ / q</td><td>В</td><td>нет</td></tr></table>
+<h3>Примеры из жизни</h3><ul class="tight small"><li>🔋 пальчиковая батарейка — 1,5 В; аккумулятор телефона — около 3,7 В</li><li>🔌 бытовая сеть — 220 В</li><li>🐦 птица на проводе: лапки почти в одной точке, разность потенциалов между ними очень мала — ток через птицу практически не идёт</li><li>🌩️ между облаком и землёй — десятки и сотни миллионов вольт</li></ul>`];
+  function render(){
+    $$('#steps button').forEach((b,i)=>b.classList.toggle('on',i===step));$('#th').innerHTML=T[step];$('#sp').disabled=step===0;$('#sn').textContent=step===4?'К групповой работе ▶':'Следующий шаг ▶';
+    $('#ch5').innerHTML='';$('#ctl5').innerHTML='';probe=null;mv=null;scene();
+    if(step===0)$('#ctl5').innerHTML='<span class="hint">В точку P по очереди помещают заряды q, 2q, 3q. Энергия растёт, а φ = Wₚ/q остаётся равным 50 В.</span>';
+    if(step===1){$('#ch5').innerHTML='<span class="chip">φ = <b id="pr">коснитесь карты</b></span>';$('#ctl5').innerHTML='<span class="hint">Красный — высокий потенциал, синий — низкий. Значения условные (модель).</span>'}
+    if(step===2){$('#ch5').innerHTML='<span class="chip">φ<sub>A</sub> = <b id="cA">0</b> В</span><span class="chip">φ<sub>B</sub> = <b id="cB">0</b> В</span><span class="chip gold">U<sub>AB</sub> = <b id="cU">0</b> В</span>';$('#ctl5').innerHTML='<span class="hint">Точки A и B можно перетаскивать.</span>'}
+    if(step===3){$('#ch5').innerHTML='<span class="chip">q = +0,1 Кл</span><span class="chip">U<sub>AB</sub> = <b id="cU">0</b> В</span><span class="chip gold">A = qU = <b id="cW">0</b> Дж</span>';$('#ctl5').innerHTML='<button class="btn" id="mvGo">▶ Переместить заряд из A в B</button><span class="hint">Точки можно перетаскивать.</span>';$('#mvGo').onclick=()=>{mv={k:0}}}
+    if(step===4){parts=[];$('#ctl5').innerHTML='<span class="hint">Положительные заряды сами движутся из области высокого потенциала в область низкого — поле совершает положительную работу.</span>'}
+  }
+  const px=p=>[p.x*F.w,p.y*F.h];
+  addAnim(t=>{if(!F||!F.ctx)return;const g=F.ctx;F.clear();
+    if(step===0){F.drawLines(t,.3);F.drawCharges(t);const x=F.w*.62,y=F.h*.5;drawPt(g,x,y,'P','#5b3fe0');const k=Math.floor(t/2200)%3;drawTest(g,x,y,9+k*4,['q','2q','3q'][k]);
+      $$('#tq tr').forEach((r,i)=>r.classList.toggle('hl',i===k+1));g.fillStyle='#1f1b5c';g.font='bold 14px system-ui';g.textAlign='left';g.fillText(`Wₚ = ${[5,10,15][k]} Дж   →   φ = Wₚ / q = 50 В`,12,F.h-16)}
+    if(step===1){F.drawHeat(1);F.drawLines(t,.28,false);F.drawCharges(t);if(probe){drawPt(g,probe.x,probe.y,'','#1f1b5c');const v=F.phi(probe.x,probe.y);const el=$('#pr');if(el)el.textContent=fmt(v)+' В'}}
+    if(step===2||step===3){F.drawHeat(.8);F.drawLines(t,.25,false);F.drawCharges(t);const[ax,ay]=px(P.A),[bx,by]=px(P.B);g4dash(g,ax,ay,bx,by);drawPt(g,ax,ay,'A','#a3122f');drawPt(g,bx,by,'B','#1d4ed8');
+      const pa=F.phi(ax,ay),pb=F.phi(bx,by),u=pa-pb;const s=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};s('cA',fmt(pa));s('cB',fmt(pb));s('cU',fmt(u));s('pa',fmt(pa));s('pb',fmt(pb));s('pu',fmt(u));
+      const cmp=$('#cmp');if(cmp)cmp.innerHTML=Math.abs(u)<.5?'φ<sub>A</sub> ≈ φ<sub>B</sub>: точки почти на одной эквипотенциальной линии, поле не совершает работу при перемещении заряда между ними.':u>0?'φ<sub>A</sub> &gt; φ<sub>B</sub>: положительный заряд под действием поля сам переместится из A в B, работа поля <b>положительна</b>.':'φ<sub>A</sub> &lt; φ<sub>B</sub>: при перемещении положительного заряда из A в B работа поля <b>отрицательна</b> (нужна внешняя сила).';
+      if(step===3){const q=.1;s('cW',fmt(q*u,2));let tx=ax,ty=ay;if(mv){mv.k=Math.min(1,mv.k+.007);tx=ax+(bx-ax)*mv.k;ty=ay+(by-ay)*mv.k;const pc=F.phi(tx,ty);const wk=$('#wk');if(wk)wk.innerHTML=`Работа поля на пройденном пути: A = q(φ<sub>A</sub> − φ) = 0,1 · (${fmt(pa)} − ${fmt(pc)}) = <b>${fmt(q*(pa-pc),2)} Дж</b>${mv.k>=1?'<br>✅ Заряд в точке B: A = qU<sub>AB</sub> = '+fmt(q*u,2)+' Дж':''}`;if(mv.k>=1)mv.done=true}drawTest(g,tx,ty,10,'q')}}
+    if(step===4){F.drawHeat(.45);F.drawLines(t,.3,false);F.drawCharges(t);const src=F.pc[0];if(parts.length<40&&Math.random()<.3){const a=Math.random()*7;parts.push({x:src.x+Math.cos(a)*F.R()*1.3,y:src.y+Math.sin(a)*F.R()*1.3,life:1})}
+      for(let i=parts.length-1;i>=0;i--){const p=parts[i];const[ex,ey]=F.E(p.x,p.y);const m=Math.hypot(ex,ey)||1;p.x+=ex/m*1.6;p.y+=ey/m*1.6;const d=Math.hypot(p.x-F.pc[1].x,p.y-F.pc[1].y);if(d<F.R()||p.x<0||p.x>F.w||p.y<0||p.y>F.h){parts.splice(i,1);continue}drawTest(g,p.x,p.y,5)}
+      g.fillStyle='#a3122f';g.font='bold 13px system-ui';g.textAlign='center';g.fillText('высокий φ',F.pc[0].x,F.pc[0].y-F.R()-12);g.fillStyle='#1d4ed8';g.fillText('низкий φ',F.pc[1].x,F.pc[1].y-F.R()-12)}
+  });
+  cv.onpointerdown=e=>{const p=cpos(e,cv);if(step===1){probe=p;drag='probe';cv.setPointerCapture(e.pointerId)}if(step===2||step===3){for(const k of['A','B']){const[x,y]=px(P[k]);if(Math.hypot(p.x-x,p.y-y)<28){drag=k;mv=null;cv.setPointerCapture(e.pointerId)}}}};
+  cv.onpointermove=e=>{if(!drag)return;const p=cpos(e,cv);if(drag==='probe'){probe=p;return}const nx=Math.max(.03,Math.min(.97,p.x/F.w)),ny=Math.max(.05,Math.min(.95,p.y/F.h));for(const c of F.pc)if(Math.hypot(nx*F.w-c.x,ny*F.h-c.y)<F.R()*1.6)return;P[drag]={x:nx,y:ny}};
+  cv.onpointerup=()=>drag=null;
+  $$('#steps button').forEach(b=>b.onclick=()=>{step=+b.dataset.i;render()});
+  $('#sp').onclick=()=>{if(step>0){step--;render()}};$('#sn').onclick=()=>{if(step<4){step++;render()}else go(5)};
+  render();
+}
+
+/* ---------- ЭТАП 6: ГРУППЫ ---------- */
+const sel=(id,opts)=>`<select id="${id}"><option value="">— выберите —</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+const GTASK={
+ 1:{title:'Задание: физический смысл потенциала',
+   html:()=>`<h3>1) Установите соответствие: обозначение → физическая величина</h3>
+   ${[['φ','g1a'],['Wₚ','g1b'],['q','g1c'],['В','g1d']].map(([s,id])=>`<div class="mrow" id="r${id}"><b style="font-size:1.1rem">${s}</b>${sel(id,['потенциал','потенциальная энергия заряда','электрический заряд','единица потенциала (вольт)','напряжённость поля'])}</div>`).join('')}
+   <h3>2) Составьте формулу потенциала</h3><div class="mrow" id="rg1f"><span style="font-size:1.2rem">φ =</span>${sel('g1n',['Wₚ','q','A','F'])}<b>/</b>${sel('g1m',['Wₚ','q','A','F'])}</div>
+   <h3>3) 1 В равен…</h3><div class="mrow" id="rg1u">${sel('g1u',['1 Дж / 1 Кл','1 Н / 1 Кл','1 Кл / 1 Дж','1 Дж · 1 Кл'])}</div>`,
+   check:()=>{const r=[['g1a','потенциал'],['g1b','потенциальная энергия заряда'],['g1c','электрический заряд'],['g1d','единица потенциала (вольт)']].map(([id,v])=>mark('r'+id,$('#'+id).value===v,v));
+     r.push(mark('rg1f',$('#g1n').value==='Wₚ'&&$('#g1m').value==='q','φ = Wₚ / q'));r.push(mark('rg1u',$('#g1u').value==='1 Дж / 1 Кл','1 Дж / 1 Кл'));return r.every(Boolean)},
+   prompt:'Объясните своими словами физический смысл потенциала: что показывает потенциал в точке поля?',
+   keys:[[/энерги/i,'говорит об энергии'],[/единиц|единичн|1\s*кл|на (каждый )?кулон|на заряд|приходящ|отношени|делить|\//i,'о расчёте на единичный заряд'],[/точк/i,'о точке поля']],
+   expl:'Потенциал показывает, какая потенциальная энергия приходится на единичный положительный заряд в данной точке поля: φ = Wₚ / q; 1 В = 1 Дж / 1 Кл.'},
+ 2:{title:'Задание: физический смысл разности потенциалов',
+   html:()=>`<div class="cvwrap sml"><canvas id="c6"></canvas></div>
+   <h3>1) Потенциал какой точки больше?</h3><div class="mrow" id="rg2a">${sel('g2a',['точки A','точки B','одинаковы'])}</div>
+   <h3>2) φ<sub>A</sub> = 60 В, φ<sub>B</sub> = 20 В. Найдите U<sub>AB</sub> = φ<sub>A</sub> − φ<sub>B</sub></h3><div class="mrow" id="rg2b"><span>U<sub>AB</sub> =</span><input type="text" id="g2b" size="6"> В</div>
+   <h3>3) Положительный заряд переместился из A в B. Работа поля…</h3><div class="mrow" id="rg2c">${sel('g2c',['положительна','отрицательна','равна нулю'])}</div>
+   <h3>4) Какую работу совершит поле, переместив заряд q = 0,5 Кл из A в B?</h3><div class="mrow" id="rg2d"><span>A =</span><input type="text" id="g2d" size="6"> Дж</div>`,
+   check:()=>{const r=[mark('rg2a',$('#g2a').value==='точки A','точки A (ближе к + заряду)'),mark('rg2b',near(num($('#g2b').value),40),'40 В'),mark('rg2c',$('#g2c').value==='положительна','положительна'),mark('rg2d',near(num($('#g2d').value),20),'A = qU = 0,5 · 40 = 20 Дж')];return r.every(Boolean)},
+   prompt:'Объясните физический смысл разности потенциалов: что показывает U между двумя точками поля?',
+   keys:[[/работ/i,'говорит о работе поля'],[/единиц|единичн|1\s*кл|на (каждый )?кулон|на заряд|приходящ|делить|\//i,'о единичном заряде'],[/двух|между|из одной|из точки|перемещ/i,'о двух точках / перемещении']],
+   expl:'Разность потенциалов показывает, какую работу совершает поле при перемещении единичного положительного заряда из одной точки в другую: U = φ₁ − φ₂ = A / q.'},
+ 3:{title:'Задача: найдите разность потенциалов',
+   html:()=>`<div class="def">При перемещении заряда <b>q = 0,5 Кл</b> из точки 1 в точку 2 электрическое поле совершило работу <b>A = 6 Дж</b>. Найдите разность потенциалов между этими точками.</div>
+   <h3>1) Дано</h3><div class="mrow" id="rg3q"><span>q =</span><input type="text" id="g3q" size="6"> Кл</div><div class="mrow" id="rg3a"><span>A =</span><input type="text" id="g3a" size="6"> Дж</div>
+   <h3>2) Найти</h3><div class="mrow" id="rg3f">${sel('g3f',['U — разность потенциалов','φ — потенциал','Wₚ — потенциальная энергия','E — напряжённость'])}</div>
+   <h3>3) Формула</h3><div class="mrow" id="rg3m">${sel('g3m',['U = A / q','U = A · q','U = q / A','U = Wₚ · q'])}</div>
+   <h3>4) Ответ</h3><div class="mrow" id="rg3u"><span>U =</span><input type="text" id="g3u" size="6"> В</div>`,
+   check:()=>{const r=[mark('rg3q',near(num($('#g3q').value),.5),'0,5 Кл'),mark('rg3a',near(num($('#g3a').value),6),'6 Дж'),mark('rg3f',$('#g3f').value.startsWith('U'),'U — разность потенциалов'),mark('rg3m',$('#g3m').value==='U = A / q','U = A / q'),mark('rg3u',near(num($('#g3u').value),12),'U = 6 Дж / 0,5 Кл = 12 В')];return r.every(Boolean)},
+   prompt:'Объясните ход решения: какие величины известны, какую формулу применили и почему?',
+   keys:[[/работ|\bA\b/i,'называет работу'],[/заряд|\bq\b/i,'называет заряд'],[/дел|отношени|\/|U\s*=|форм/i,'указывает формулу U = A / q']],
+   expl:'Известны q = 0,5 Кл и A = 6 Дж. Разность потенциалов равна работе поля, делённой на заряд: U = A / q = 6 / 0,5 = 12 В.'}
+};
+function mark(rowId,ok,right){const r=$('#'+rowId);if(r){r.classList.remove('right','wrong');r.classList.add(ok?'right':'wrong');$$('.ans',r).forEach(x=>x.remove());if(!ok)r.insertAdjacentHTML('beforeend',`<b class="ok ans small">✔ ${right}</b>`)}return ok}
+function explScore(text,keys){const hit=keys.map(([re])=>re.test(text));const n=hit.filter(Boolean).length;return{pts:text.trim().length<15?0:n>=2?2:n===1?1:0,hit}}
+function s6(){
+  let g=(cur()&&cur().g)||1;
+  stage.innerHTML=`<div class="tabs" id="gtabs">${[1,2,3].map(i=>`<button data-g="${i}" style="background:${GROUPS[i].c}">Группа ${i}. ${GROUPS[i].name}</button>`).join('')}</div><div id="gpage"></div>`;
+  function page(){
+    $$('#gtabs button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));const T=GTASK[g];const mem=S.students.filter(s=>s.g===g);const prev=S.groupRes[g];
+    $('#gpage').innerHTML=`<div class="g2"><div class="card" style="border-top:.35rem solid ${GROUPS[g].c}"><h2>${T.title}</h2>${T.html()}
+      <h3>✍️ Объяснение группы</h3><div class="hint">${T.prompt}</div><textarea id="gx" placeholder="Пишите на интерактивной доске…">${prev?esc(prev.text):''}</textarea>
+      <div class="row"><button class="btn" id="gchk">✔ Проверить и сохранить баллы</button></div><div id="gout"></div></div>
+     <div class="card tilt"><h2 style="color:${GROUPS[g].c}">Группа ${g}: «${GROUPS[g].name}»</h2>
+      <h3>Участники (отметьте работавших)</h3>${mem.length?mem.map(s=>`<label class="mrow"><span>👤 ${esc(fullName(s))}</span><input type="checkbox" class="gpart" value="${s.id}" ${!s.group||s.group.part?'checked':''}></label>`).join(''):'<div class="fb info small">В группе пока нет зарегистрированных учеников. Зарегистрируйте их на этапе 2 — тогда баллы попадут в оценочный лист.</div>'}
+      <h3>Система оценивания</h3><table class="t"><tr><td>Правильный ответ</td><td class="gold-t">1 балл</td></tr><tr><td>Полное объяснение</td><td class="gold-t">2 балла</td></tr><tr><td>Участие в групповой работе</td><td class="gold-t">1 балл</td></tr><tr><th>Максимум</th><th class="gold-t">4 балла</th></tr></table>
+      <p class="hint">Объяснение проверяется автоматически по ключевым идеям; учитель может изменить балл в оценочном листе.</p>
+      ${prev?`<div class="fb ok small">Последняя проверка: ответ ${prev.correct} + объяснение ${prev.expl} балл(а).</div>`:''}</div></div>`;
+    if(g===2){const cv=$('#c6');const F=makeField(cv,[{x:.12,y:.5,q:1}],{n:14});resizeHooks.length=0;resizeHooks.push(F.resize);F.resize();addAnimOnce(t=>{if(!F.ctx)return;F.clear();F.drawLines(t,.3);F.drawCharges(t);drawPt(F.ctx,F.w*.34,F.h*.5,'A','#a3122f');drawPt(F.ctx,F.w*.8,F.h*.5,'B','#1d4ed8')})}else{resizeHooks.length=0;addAnimOnce(null)}
+    $('#gchk').onclick=()=>{const ok=T.check();const text=$('#gx').value;const ex=explScore(text,T.keys);const parts=$$('.gpart').map(c=>({id:c.value,on:c.checked}));
+      parts.forEach(p=>{const s=byId(p.id);if(s)s.group={correct:ok?1:0,expl:ex.pts,part:p.on?1:0,text,g}});
+      S.groupRes[g]={correct:ok?1:0,expl:ex.pts,text,ts:Date.now()};save();updateTop();
+      $('#gout').innerHTML=`<div class="fb ${ok?'ok':'bad'}">${ok?'✅ Ответы верные: +1 балл.':'❌ Есть ошибки — правильные ответы показаны зелёным. Ответ: 0 баллов.'}</div>
+       <div class="fb info"><b>Объяснение: ${ex.pts} из 2 баллов.</b><ul class="desc">${T.keys.map((k,i)=>`<li class="${ex.hit[i]?'y':'n'}">${k[1]}</li>`).join('')}</ul><b>Эталон:</b> ${T.expl}</div>
+       <div class="fb ok small">Баллы сохранены для ${parts.length} участник(ов). Участие: +1 балл каждому отмеченному.</div>`};
+  }
+  $$('#gtabs button').forEach(b=>b.onclick=()=>{g=+b.dataset.g;page()});page();
+}
+let onceAnim=null;function addAnimOnce(f){if(onceAnim){animFns=animFns.filter(x=>x!==onceAnim)}onceAnim=f;if(f)animFns.push(f)}
+
+/* ---------- ЭТАП 7: ПАРЫ ---------- */
+function s7(){
+  const ST=[['Характеризует одну точку поля','p'],['Определяется для двух точек поля','u'],['Равен(а) отношению Wₚ к заряду q','p'],['Равен(а) работе поля по перемещению единичного положительного заряда','u'],['Зависит от выбора нулевого уровня','p'],['Не зависит от выбора нулевого уровня','u']];
+  const FM=[['φ = Wₚ / q','потенциал в точке поля'],['U = φ₁ − φ₂','разность потенциалов через потенциалы точек'],['A = qU','работа поля при перемещении заряда'],['Wₚ = qφ','потенциальная энергия заряда в точке']];
+  const FO=['потенциал в точке поля','разность потенциалов через потенциалы точек','работа поля при перемещении заряда','потенциальная энергия заряда в точке','напряжённость поля'];
+  const opts=S.students.map(s=>`<option value="${s.id}">${esc(fullName(s))}</option>`).join('');
+  const choice={};
+  stage.innerHTML=`<div class="card" style="margin-bottom:.8rem"><div class="row" style="margin-top:0;justify-content:space-between">
+     <div class="row" style="margin-top:0"><b>Пара:</b><select id="pa1"><option value="">— ученик 1 —</option>${opts}</select><select id="pa2"><option value="">— ученик 2 —</option>${opts}</select></div>
+     <div class="phase" id="ph"><button data-s="60">🤔 Подумай · 1 мин</button><button data-s="120">💬 Обсуди в паре · 2 мин</button><button data-s="120">📢 Поделись · 2 мин</button></div><b id="phT" class="score" style="font-size:1.2rem">--:--</b></div></div>
+   <div class="g3">
+    <div class="card"><h3>1) Сравните: потенциал (φ) или разность потенциалов (U)?</h3>${ST.map((s,i)=>`<div class="mrow" id="ps${i}"><span class="small">${s[0]}</span><span style="white-space:nowrap"><button class="tog" data-i="${i}" data-v="p">φ</button> <button class="tog" data-i="${i}" data-v="u">U</button></span></div>`).join('')}</div>
+    <div class="card"><h3>2) Формула → что она выражает</h3>${FM.map((f,i)=>`<div class="mrow" id="pf${i}" style="flex-wrap:wrap"><b style="font-family:Cambria Math,serif;font-size:1.05rem">${f[0]}</b>${sel('pfs'+i,FO)}</div>`).join('')}</div>
+    <div class="card"><h3>3) Решите вместе</h3><div class="def small">Потенциал точки 1: <b>φ₁ = 120 В</b>, точки 2: <b>φ₂ = 20 В</b>. Заряд <b>q = 0,05 Кл</b> переместили из точки 1 в точку 2. Найдите разность потенциалов и работу поля.</div>
+     <div class="mrow" id="pr1"><span>U =</span><span><input type="text" id="pu" size="6"> В</span></div><div class="mrow" id="pr2"><span>A =</span><span><input type="text" id="pA" size="6"> Дж</span></div>
+     <div class="row"><button class="btn" id="pchk">✔ Проверить</button></div>
+     <h3>Дескрипторы</h3><ul class="desc" id="pdesc"><li class="w">Различает потенциал и разность потенциалов</li><li class="w">Соотносит формулы и физические величины</li><li class="w">Находит разность потенциалов</li><li class="w">Вычисляет работу поля</li></ul><div id="pout"></div></div>
+   </div>`;
+  $$('.tog').forEach(b=>b.onclick=()=>{const i=b.dataset.i;choice[i]=b.dataset.v;$$(`.tog[data-i="${i}"]`).forEach(x=>x.classList.toggle('on',x===b))});
+  let left=0;$$('#ph button').forEach(b=>b.onclick=()=>{$$('#ph button').forEach(x=>x.classList.toggle('on',x===b));left=+b.dataset.s});
+  every(()=>{if(left>0){left--;if(left===0)toast('⏰ Время этапа вышло!')}$('#phT').textContent=left>0?`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`:'--:--'},1000);
+  $('#pchk').onclick=()=>{
+    const t1=ST.map((s,i)=>{const ok=choice[i]===s[1];const r=$('#ps'+i);r.classList.remove('right','wrong');r.classList.add(ok?'right':'wrong');return ok});
+    const t2=FM.map((f,i)=>mark('pf'+i,$('#pfs'+i).value===f[1],f[1]));
+    const u=near(num($('#pu').value),100),a=near(num($('#pA').value),5);mark('pr1',u,'100 В (120 − 20)');mark('pr2',a,'5 Дж (0,05 · 100)');
+    const d=[t1.every(Boolean),t2.every(Boolean),u,a];$('#pdesc').innerHTML=['Различает потенциал и разность потенциалов','Соотносит формулы и физические величины','Находит разность потенциалов','Вычисляет работу поля'].map((x,i)=>`<li class="${d[i]?'y':'n'}">${x}</li>`).join('');
+    const score=(d[0]?1:0)+(d[1]?1:0)+(u&&a?1:0);
+    const ids=[$('#pa1').value,$('#pa2').value].filter(Boolean).filter((v,i,ar)=>ar.indexOf(v)===i);
+    ids.forEach(id=>{const s=byId(id);s.pair={score,partner:ids.find(x=>x!==id)||null,d}});save();updateTop();
+    $('#pout').innerHTML=`<div class="fb ${score===3?'ok':'bad'}"><b>Баллы пары: <span class="gold-t">${score} / 3</span></b><br>${!d[0]?'Потенциал описывает одну точку и зависит от выбора нуля; разность потенциалов — две точки, от нуля не зависит. ':''}${!(u&&a)?'Решение: U = φ₁ − φ₂ = 100 В; A = qU = 0,05 · 100 = 5 Дж.':''}</div>${ids.length?`<div class="fb info small">Сохранено для: ${ids.map(i=>esc(fullName(byId(i)))).join(' и ')}</div>`:'<div class="fb info small">Пара не выбрана — баллы не записаны в оценочный лист. Выберите учеников вверху и нажмите «Проверить» снова.</div>'}`};
+}
+
+/* ---------- ЭТАП 8: ИНДИВИДУАЛЬНО ---------- */
+function encodeResult(s){const o={v:1,ln:s.ln,fn:s.fn,g:s.g,quiz:s.quiz,group:s.group?{correct:s.group.correct,expl:s.group.expl,part:s.group.part}:null,pair:s.pair?{score:s.pair.score,d:s.pair.d}:null,indiv:s.indiv,refl:s.refl};return 'PHY8-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function decodeResult(code){const m=code.trim().match(/PHY8-([A-Za-z0-9+/=]+)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return null}}
+function inlineReg(target,after){target.innerHTML=`<div class="card" style="max-width:30rem;margin:auto"><h2>Сначала войдите в урок</h2><p class="small">Регистрация нужна один раз — результат попадёт в оценочный лист.</p>
+  <label>Фамилия<br><input type="text" id="iLn" style="width:100%"></label><br><br><label>Имя<br><input type="text" id="iFn" style="width:100%"></label><br><br>
+  <label>Группа<br><select id="iG" style="width:100%"><option value="auto">Автоматически</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+  <div class="row"><button class="btn" id="iGo">Войти</button></div><p class="hint">Или выберите себя в списке «кто работает?» вверху.</p></div>`;$('#iGo').onclick=()=>{if(register($('#iFn').value,$('#iLn').value,$('#iG').value))after()}}
+function s8(){
+  const c=cur();if(!c){inlineReg(stage,()=>go(7));return}
+  if(!S.q5[c.id]){S.q5[c.id]={q:rnd([0.2,0.5,2,4]),p:rnd([10,20,40,50])};save()}
+  const q5=S.q5[c.id],W5=q5.q*q5.p;
+  const Q=[
+   {k:'Теория',q:'Потенциал электрического поля — это…',o:['энергия, которой обладает любой заряд в поле','физическая величина, равная отношению потенциальной энергии заряда в данной точке поля к величине этого заряда','сила, действующая на единичный положительный заряд','работа по перемещению заряда по замкнутому пути'],a:1,e:'φ = Wₚ / q — энергия, приходящаяся на единичный положительный заряд. Вариант «сила на единичный заряд» — это напряжённость.'},
+   {k:'Теория',q:'Разность потенциалов между двумя точками поля равна 1 В. Это значит, что…',o:['в каждой точке поля потенциал равен 1 В','поле совершает работу 1 Дж при перемещении заряда 1 Кл между этими точками','на заряд 1 Кл действует сила 1 Н','заряд 1 Кл обладает энергией 1 Дж в любой точке'],a:1,e:'U = A / q: 1 В = 1 Дж / 1 Кл — работа поля по перемещению единичного положительного заряда.'},
+   {k:'Формула',q:'Какая формула выражает разность потенциалов через работу поля?',o:['U = A · q','U = A / q','U = q / A','U = Wₚ · q'],a:1,e:'U = A₁₂ / q.'},
+   {k:'Соответствие',t:'match',q:'Соотнесите величину и её единицу в СИ.',pairs:[['Потенциал φ','В'],['Потенциальная энергия Wₚ','Дж'],['Заряд q','Кл'],['Разность потенциалов U','В']],opts:['В','Дж','Кл','Н','Н/Кл'],e:'φ и U — в вольтах; Wₚ — в джоулях; q — в кулонах.'},
+   {k:'Задача',t:'calc',q:`Заряд q = ${fmt(q5.q)} Кл в некоторой точке поля обладает потенциальной энергией Wₚ = ${fmt(W5)} Дж. Найдите потенциал этой точки (в вольтах).`,ans:q5.p,e:`φ = Wₚ / q = ${fmt(W5)} Дж : ${fmt(q5.q)} Кл = ${fmt(q5.p)} В.`},
+  ];
+  if(c.indiv){review();return}
+  stage.innerHTML=`<div class="card" style="margin-bottom:.7rem"><div class="row" style="margin-top:0;justify-content:space-between"><span>Выполняет: <b>${esc(fullName(c))}</b> · группа ${c.g}</span><span class="hint">5 заданий · по 1 баллу · ответы проверятся после нажатия «Завершить»</span></div></div>
+   <div class="g3" id="it">${Q.map((q,i)=>`<div class="card" id="iq${i}"><span class="tag">${i+1}. ${q.k}</span><div style="font-weight:700;margin:.4rem 0">${q.q}</div>${
+     q.t==='match'?q.pairs.map((p,j)=>`<div class="mrow"><span class="small">${p[0]}</span>${sel(`im${j}`,q.opts)}</div>`).join(''):
+     q.t==='calc'?`<div class="row"><span>φ =</span><input type="text" id="ic" size="7"><span>В</span></div>`:
+     `<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${String.fromCharCode(65+j)}) ${o}</button>`).join('')}</div>`}</div>`).join('')}
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center"><div style="font-size:2.5rem">🏁</div><button class="btn goldb" id="ifin">Завершить тест</button><p class="hint">Изменить ответы после завершения нельзя.</p></div></div>`;
+  const ch={};$$('#it .opt').forEach(b=>b.onclick=()=>{const i=b.dataset.q;ch[i]=+b.dataset.j;$$(`#it .opt[data-q="${i}"]`).forEach(x=>x.classList.toggle('sel',x===b))});
+  $('#ifin').onclick=()=>{const miss=[0,1,2].filter(i=>ch[i]==null).length+(Q[3].pairs.some((p,j)=>!$('#im'+j).value)?1:0)+($('#ic').value.trim()?0:1);
+    const done=()=>{const ans=Q.map((q,i)=>{if(q.t==='match'){const g=q.pairs.map((p,j)=>$('#im'+j).value);return{ok:q.pairs.every((p,j)=>g[j]===p[1]),given:g.join(', '),right:q.pairs.map(p=>p[1]).join(', ')}}
+      if(q.t==='calc'){const v=$('#ic').value;return{ok:near(num(v),q.ans),given:v+' В',right:fmt(q.ans)+' В'}}return{ok:ch[i]===q.a,given:ch[i]!=null?String.fromCharCode(65+ch[i]):'—',right:String.fromCharCode(65+q.a)}});
+      c.indiv={score:ans.filter(a=>a.ok).length,max:5,ans,ts:Date.now()};save();updateTop();review()};
+    if(miss)confirmBox(`Не отвечено заданий: ${miss}. Всё равно завершить?`,done);else done()};
+  function review(){const r=c.indiv;const code=encodeResult(c);
+    stage.innerHTML=`<div class="g2"><div class="card"><h2>Результаты: ${esc(fullName(c))}</h2>${Q.map((q,i)=>{const a=r.ans[i];return `<div class="fb ${a.ok?'ok':'bad'}"><b>${i+1}. ${q.k}:</b> ${a.ok?'✅ верно (+1)':'❌ неверно'} <span class="small">· ваш ответ: ${esc(a.given)}${a.ok?'':' · правильный: <b>'+esc(a.right)+'</b>'}</span><br><span class="small">${q.e}</span></div>`}).join('')}</div>
+     <div class="card tilt" style="text-align:center"><h2>Итог</h2><div class="score" style="font-size:3.4rem">${r.score} / 5</div><div class="meter"><i style="width:${r.score*20}%"></i></div><p>${r.score===5?'🏆 Настоящий знаток физики!':r.score>=3?'⚡ Хороший заряд знаний!':'💡 Повторите теорию с этапа 5.'}</p>
+      <p class="small">Результат автоматически передан в оценочный лист учителя${STUDENT_MODE?' <b>этого устройства</b>':''}.</p>
+      <h3>Код результата</h3><p class="hint">Если вы работали со своего телефона — отправьте этот код учителю.</p><div class="code" id="rcode">${code}</div><div class="row" style="justify-content:center"><button class="btn sm" id="rcopy">Скопировать код</button></div></div></div>`;
+    $('#rcopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code).then(()=>toast('Код скопирован'),()=>toast('Выделите код и скопируйте вручную'))}}
+}
+
+/* ---------- ЭТАП 9: ОЦЕНИВАНИЕ ---------- */
+function crit(s){const a=s.indiv&&s.indiv.ans||[];const ok=i=>!!(a[i]&&a[i].ok);const gr=s.group||{};
+  return{c:[ok(0),ok(1),!!(s.pair&&s.pair.d&&s.pair.d[0]),ok(2)&&ok(4)],
+   d:[ok(0)||(gr.g===1&&gr.expl>=1),ok(1)||(gr.g===2&&gr.expl>=1),ok(3)||(gr.g===1&&gr.correct===1),ok(4)||!!(s.pair&&s.pair.d&&s.pair.d[3])||(gr.g===3&&gr.correct===1)]}}
+function s9(){
+  const C=['Объясняет физический смысл потенциала электрического поля','Объясняет физический смысл разности потенциалов','Различает понятия потенциала и разности потенциалов','Правильно использует физические формулы'];
+  const D=['Объясняет понятие потенциала','Описывает физический смысл разности потенциалов','Правильно определяет физические величины','Применяет формулы при решении задач'];
+  const act=S.students.filter(hasWork);const pc=(k,i)=>act.length?Math.round(act.filter(s=>crit(s)[k][i]).length/act.length*100):0;const c=cur();const mc=c?crit(c):null;
+  stage.innerHTML=`<div class="g2"><div class="card"><h2>🎯 Результаты обучения · цель 8.4.1.9</h2>
+     <table class="t"><tr><th>Критерий оценивания</th><th style="width:34%">Класс достиг</th>${c?'<th>'+esc(c.fn)+'</th>':''}</tr>
+     ${C.map((x,i)=>`<tr><td>${i+1}. ${x}</td><td><div class="meter"><i style="width:${pc('c',i)}%"></i></div><span class="small gold-t">${pc('c',i)}%</span></td>${c?`<td style="text-align:center">${mc.c[i]?'✅':'⬜'}</td>`:''}</tr>`).join('')}</table>
+     <h3 style="margin-top:.8rem">Дескрипторы</h3>
+     <table class="t"><tr><th>Дескриптор</th><th style="width:34%">Класс</th>${c?'<th>'+esc(c.fn)+'</th>':''}</tr>${D.map((x,i)=>`<tr><td>${x}</td><td><div class="meter"><i style="width:${pc('d',i)}%"></i></div><span class="small gold-t">${pc('d',i)}%</span></td>${c?`<td style="text-align:center">${mc.d[i]?'✅':'⬜'}</td>`:''}</tr>`).join('')}</table>
+     <p class="hint">Проценты считаются по ${act.length} ученик(ам), у которых есть результаты.</p></div>
+   <div class="card tilt"><h2>📌 Главное за урок</h2>
+     <div class="def"><b>φ = Wₚ / q</b> — потенциал: энергия, приходящаяся на единичный положительный заряд в точке поля.</div>
+     <div class="def"><b>U = φ₁ − φ₂ = A₁₂ / q</b> — разность потенциалов: работа поля по перемещению единичного положительного заряда между двумя точками.</div>
+     <div class="def"><b>[φ] = [U] = 1 В = 1 Дж / 1 Кл</b></div>
+     <p class="small">Оценочный лист заполняется автоматически по результатам групповой, парной и индивидуальной работы.</p>
+     <div class="row"><button class="btn vio" id="openSheet">📋 Открыть оценочный лист</button></div></div></div>`;
+  $('#openSheet').onclick=()=>openTeacher('sheet');
+}
+
+/* ---------- ЭТАП 10: РЕФЛЕКСИЯ ---------- */
+function s10(){
+  const c=cur();const R=['Сегодня я узнал(а)…','Мне было интересно…','Для меня было трудным…','Теперь я понимаю…'];const pr=c&&c.refl;
+  stage.innerHTML=`<div class="g2"><div class="card"><h2>🔋 «Индикатор электрических знаний»</h2>
+     <svg class="gauge" viewBox="0 0 240 140"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset=".5" stop-color="#12b5c3"/><stop offset="1" stop-color="#f2b705"/></linearGradient></defs>
+      <path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="#eee9ff" stroke-width="18" stroke-linecap="round"/><path d="M20 120 A100 100 0 0 1 220 120" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round"/>
+      ${[0,25,50,75,100].map(v=>{const a=Math.PI*(1-v/100);return `<text x="${120+80*Math.cos(a)}" y="${124-80*Math.sin(a)}" font-size="10" text-anchor="middle" fill="#5d5f8f">${v}</text>`}).join('')}
+      <g id="needle" style="transition:transform .4s;transform-origin:120px 120px"><line x1="120" y1="120" x2="120" y2="35" stroke="#1f1b5c" stroke-width="4" stroke-linecap="round"/></g><circle cx="120" cy="120" r="9" fill="#f2b705" stroke="#1f1b5c" stroke-width="2"/><text x="120" y="100" text-anchor="middle" font-size="12" font-weight="800" fill="#1f1b5c">В</text></svg>
+     <input type="range" id="lvl" min="0" max="100" value="${pr?pr.level:50}" style="width:100%"><div class="row" style="justify-content:space-between;margin-top:0"><span class="hint">0 — пока не понял(а)</span><b id="lvT"></b><span class="hint">100 — всё понятно!</span></div>
+     ${R.map((r,i)=>`<label><b>${r}</b><textarea id="rf${i}" rows="2">${pr?esc(pr.t[i]):''}</textarea></label>`).join('')}
+     <div class="row"><button class="btn" id="rsave">💾 Сохранить рефлексию</button><span class="hint">${c?'Ученик: '+esc(fullName(c)):'Выберите ученика вверху, чтобы сохранить ответы'}</span></div></div>
+   <div class="card tilt" id="hwc" style="overflow:hidden"><canvas id="c10" style="position:absolute;inset:0;pointer-events:none"></canvas><h2>🏠 Домашнее задание</h2>
+     <ol><li>Повторить определения потенциала и разности потенциалов.</li><li>Выучить формулы: <b>φ = Wₚ / q</b>, <b>U = φ₁ − φ₂ = A₁₂ / q</b>.</li><li>Привести примеры из повседневной жизни, где встречается разность потенциалов (не менее трёх).</li></ol>
+     <h3>Индикатор класса</h3><div id="classInd"></div>
+     <div class="row"><button class="btn goldb" id="fin">🎉 Завершить урок</button></div></div></div>`;
+  const lv=$('#lvl');const upd=()=>{const v=+lv.value;$('#needle').style.transform=`rotate(${-90+v*1.8}deg)`;$('#lvT').textContent=v+' В — '+(v<34?'нужно повторить':v<67?'почти разобрался(-лась)':'отлично понимаю!')};lv.oninput=upd;upd();
+  const ci=()=>{const r=S.students.filter(s=>s.refl);$('#classInd').innerHTML=r.length?`<div class="meter"><i style="width:${Math.round(r.reduce((a,s)=>a+s.refl.level,0)/r.length)}%"></i></div><span class="small">Средний уровень: <b class="gold-t">${Math.round(r.reduce((a,s)=>a+s.refl.level,0)/r.length)} В</b> · ответили ${r.length}</span>`:'<span class="hint">Пока нет сохранённых ответов.</span>'};ci();
+  $('#rsave').onclick=()=>{const c=cur();if(!c){toast('Сначала выберите ученика вверху');return}c.refl={level:+lv.value,t:R.map((x,i)=>$('#rf'+i).value)};save();ci();toast('Рефлексия сохранена. Спасибо!')};
+  const cv=$('#c10');let g,w,h,sp=[];resizeHooks.push(()=>{const f=fitCanvas(cv);g=f.ctx;w=f.w;h=f.h});addAnim(()=>{if(!g)return;g.clearRect(0,0,w,h);drawSparks(g,sp)});
+  $('#fin').onclick=()=>{for(let i=0;i<6;i++)setTimeout(()=>sparkBurst(sp,w*(.2+Math.random()*.6),h*(.2+Math.random()*.5),45),i*220);toast('⚡ Урок завершён! Спасибо за работу!')};
+}
+
+/* ================= ПАНЕЛЬ УЧИТЕЛЯ ================= */
+let ttab='sheet';
+function openTeacher(t){ttab=t||ttab;$('#teacher').classList.remove('hidden');drawTeacher()}
+$('#btnTeacher').onclick=()=>openTeacher();$('#tClose').onclick=()=>{$('#teacher').classList.add('hidden');go(S.stage)};
+$$('#ttabs button').forEach(b=>b.onclick=()=>{ttab=b.dataset.t;drawTeacher()});
+function sheetRows(){return S.students.map(s=>({s,sc:scores(s)})).sort((a,b)=>a.s.ln.localeCompare(b.s.ln,'ru'))}
+function drawTeacher(){
+  $$('#ttabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ttab));const tb=$('#tbody');
+  if(ttab==='sheet'){const rows=sheetRows();
+    tb.innerHTML=`<div class="row" style="margin-top:0;justify-content:space-between"><div><b>Оценочный лист</b> · ${rows.length} учащихся · максимум ${MAX.total} баллов <span class="hint">(группа ${MAX.group} + пара ${MAX.pair} + индивидуально ${MAX.indiv})</span></div>
+      <div class="row" style="margin-top:0"><button class="btn sm" id="tPrint">🖨 Печать</button><button class="btn sm vio" id="tCsv">⬇ Скачать CSV</button></div></div>
+      <div class="card" style="margin-top:.6rem;padding:.5rem"><table class="t" id="sheet"><tr><th>№</th><th>Фамилия и имя</th><th>Группа</th><th>Групповая работа</th><th>Парная работа</th><th>Индивидуальная работа</th><th>Всего</th><th>Итоговая оценка</th></tr>
+      ${rows.map((r,i)=>`<tr data-id="${r.s.id}"><td>${i+1}</td><td><b>${esc(fullName(r.s))}</b></td><td>${r.s.g}</td><td>${r.s.group?r.sc.g:'—'} / ${MAX.group}</td><td>${r.s.pair?r.sc.p:'—'} / ${MAX.pair}</td><td>${r.s.indiv?r.sc.i:'—'} / ${MAX.indiv}</td><td class="gold-t">${r.sc.t}</td><td><b>${hasWork(r.s)?grade(r.sc.t):'—'}</b></td></tr>`).join('')||'<tr><td colspan="8" class="hint">Пока нет зарегистрированных учащихся.</td></tr>'}</table></div>
+      <p class="hint">Шкала: 85–100% → «5», 65–84% → «4», 40–64% → «3», ниже 40% → «2». Нажмите на строку, чтобы открыть результаты ученика.</p><div id="detail"></div>`;
+    $('#tPrint').onclick=printSheet;$('#tCsv').onclick=csv;$$('#sheet tr[data-id]').forEach(tr=>tr.onclick=()=>detail(tr.dataset.id))}
+  if(ttab==='students'){
+    tb.innerHTML=`<div class="row" style="margin-top:0"><button class="btn sm" id="tRe">🔀 Распределить по группам заново</button><button class="btn sm ghost" id="tAdd">＋ Зарегистрировать ученика</button></div>
+     <div class="g3" style="margin-top:.7rem">${[1,2,3].map(g=>`<div class="grpcol" style="border-color:${GROUPS[g].c}"><h3 style="color:${GROUPS[g].c}">Группа ${g}. ${GROUPS[g].name}</h3>${S.students.filter(s=>s.g===g).map(s=>`<div class="mrow"><span>${esc(fullName(s))}</span><span><select data-mv="${s.id}">${[1,2,3].map(x=>`<option ${x===s.g?'selected':''}>${x}</option>`).join('')}</select> <button class="btn sm red" data-del="${s.id}">✕</button></span></div>`).join('')||'<span class="hint">пусто</span>'}</div>`).join('')}</div>`;
+    $('#tRe').onclick=()=>confirmBox('Перераспределить всех учеников поровну и случайно?',()=>{[...S.students].sort(()=>Math.random()-.5).forEach((s,i)=>s.g=i%3+1);save();updateTop();drawTeacher()});
+    $('#tAdd').onclick=()=>{$('#teacher').classList.add('hidden');S.cur=null;save();updateTop();go(1)};
+    $$('[data-mv]').forEach(x=>x.onchange=()=>{byId(x.dataset.mv).g=+x.value;save();updateTop();drawTeacher()});
+    $$('[data-del]').forEach(x=>x.onclick=()=>confirmBox('Удалить ученика и все его результаты?',()=>{S.students=S.students.filter(s=>s.id!==x.dataset.del);if(S.cur===x.dataset.del)S.cur=null;save();updateTop();drawTeacher()}))}
+  if(ttab==='connect'){
+    tb.innerHTML=`<div class="g3"><div class="card"><h2>📱 QR-код для входа</h2>${qrBlock()}</div>
+     <div class="card"><h2>📥 Импорт кодов результатов</h2><p class="small">Ученики, работавшие с телефона, после теста получают код вида <code>PHY8-…</code>. Вставьте один или несколько кодов (каждый с новой строки):</p><textarea id="imp" rows="6" placeholder="PHY8-…"></textarea><div class="row"><button class="btn" id="impGo">Импортировать</button></div><div id="impOut"></div></div>
+     <div class="card"><h2>⚙️ Как работает синхронизация</h2>
+      <p class="small"><b>Сейчас:</b> все данные хранятся в браузере этого устройства (localStorage) и не теряются при переходах между этапами и перезагрузке страницы. Кнопка «Начать заново» очищает их.</p>
+      <p class="small"><b>Без сервера</b> телефоны и доска не видят данные друг друга. Рабочие варианты: (1) ученики регистрируются и отвечают прямо на доске; (2) работают со своих телефонов и присылают коды результатов.</p>
+      <p class="small"><b>Для живой синхронизации</b> нужен backend, например Firebase Realtime Database: создать проект на console.firebase.google.com → включить Realtime Database → подключить SDK в файл → в функции <code>save()</code> записывать <code>S.students</code> в базу, а на доске подписаться на изменения. Тогда файл придётся разместить в интернете (GitHub Pages), и урок перестанет работать без сети.</p></div></div>`;
+    bindQr(tb);
+    $('#impGo').onclick=()=>{const lines=$('#imp').value.split(/\s+/).filter(x=>x.includes('PHY8-'));let n=0,bad=0;
+      lines.forEach(l=>{const o=decodeResult(l);if(!o||!o.ln||!o.fn){bad++;return}let s=S.students.find(x=>x.ln.toLowerCase()===o.ln.toLowerCase()&&x.fn.toLowerCase()===o.fn.toLowerCase());
+        if(!s){s={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),fn:String(o.fn),ln:String(o.ln),g:[1,2,3].includes(o.g)?o.g:autoGroup(),quiz:null,group:null,pair:null,indiv:null,refl:null,ts:Date.now()};S.students.push(s)}
+        ['quiz','group','pair','indiv','refl'].forEach(k=>{if(o[k])s[k]=o[k]});n++});
+      save();updateTop();$('#impOut').innerHTML=`<div class="fb ${n?'ok':'bad'}">Импортировано: ${n}${bad?' · не распознано: '+bad:''}</div>`}}
+}
+function detail(id){const s=byId(id);const sc=scores(s);const R=['Сегодня я узнал(а)','Мне было интересно','Для меня было трудным','Теперь я понимаю'];
+  $('#detail').innerHTML=`<div class="card" style="margin-top:.6rem"><div class="row" style="margin-top:0;justify-content:space-between"><h2 style="margin:0">👤 ${esc(fullName(s))} · группа ${s.g}</h2><span class="score">${sc.t} / ${MAX.total} · оценка ${hasWork(s)?grade(sc.t):'—'}</span></div>
+   <div class="g3" style="margin-top:.5rem">
+    <div><h3>Блиц-викторина (этап 3)</h3><p class="small">${s.quiz?s.quiz.score+' / '+s.quiz.max:'не выполнялась'} <span class="hint">(в итог не входит)</span></p>
+     <h3>Групповая работа</h3>${s.group?`<div class="mrow"><span>Правильный ответ</span><b>${s.group.correct}</b></div><div class="mrow"><span>Объяснение (0–2)</span><input type="number" min="0" max="2" id="dE" value="${s.group.expl}" style="width:4rem"></div><div class="mrow"><span>Участие (0–1)</span><input type="number" min="0" max="1" id="dP" value="${s.group.part}" style="width:4rem"></div><button class="btn sm" id="dSave">Сохранить исправления</button>${s.group.text?`<p class="small"><i>«${esc(s.group.text)}»</i></p>`:''}`:'<p class="hint">нет данных</p>'}</div>
+    <div><h3>Парная работа</h3>${s.pair?`<p class="small">${s.pair.score} / 3${s.pair.partner&&byId(s.pair.partner)?' · партнёр: '+esc(fullName(byId(s.pair.partner))):''}</p>`:'<p class="hint">нет данных</p>'}
+     <h3>Индивидуальный тест</h3>${s.indiv?s.indiv.ans.map((a,i)=>`<div class="small">${i+1}. ${a.ok?'✅':'❌'} ответ: ${esc(a.given)}${a.ok?'':' (верно: '+esc(a.right)+')'}</div>`).join('')+`<button class="btn sm red" id="dRI" style="margin-top:.4rem">Разрешить пересдачу</button>`:'<p class="hint">не выполнен</p>'}</div>
+    <div><h3>Рефлексия</h3>${s.refl?`<p class="small">Индикатор: <b class="gold-t">${s.refl.level} В</b></p>${s.refl.t.map((t,i)=>t?`<div class="small"><b>${R[i]}:</b> ${esc(t)}</div>`:'').join('')}`:'<p class="hint">нет ответов</p>'}</div></div></div>`;
+  const ds=$('#dSave');if(ds)ds.onclick=()=>{s.group.expl=Math.max(0,Math.min(2,Math.round(num($('#dE').value)||0)));s.group.part=Math.max(0,Math.min(1,Math.round(num($('#dP').value)||0)));save();updateTop();drawTeacher();detail(id);toast('Сохранено')};
+  const ri=$('#dRI');if(ri)ri.onclick=()=>confirmBox('Удалить результат индивидуального теста, чтобы ученик прошёл его заново?',()=>{s.indiv=null;delete S.q5[s.id];save();updateTop();drawTeacher();detail(id)});
+}
+function sheetData(){return sheetRows().map((r,i)=>[i+1,fullName(r.s),r.s.g,r.s.group?r.sc.g:'',r.s.pair?r.sc.p:'',r.s.indiv?r.sc.i:'',r.sc.t,hasWork(r.s)?grade(r.sc.t):''])}
+const HEAD=['№','Фамилия и имя','Группа','Групповая работа (из 4)','Парная работа (из 3)','Индивидуальная работа (из 5)','Всего (из 12)','Итоговая оценка'];
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const t='﻿'+[HEAD,...sheetData()].map(r=>r.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='ocenochnyj-list-potencial-8kl.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function printSheet(){$('#printArea').innerHTML=`<h2>Оценочный лист · Физика, 8 класс</h2><p>Тема: «Потенциал и разность потенциалов электрического поля» · Цель: 8.4.1.9 · Дата: ${new Date().toLocaleDateString('ru-RU')}</p><table><tr>${HEAD.map(h=>`<th>${h}</th>`).join('')}</tr>${sheetData().map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table><p>Шкала: 85–100% → «5», 65–84% → «4», 40–64% → «3», ниже 40% → «2».</p><p>Учитель: ____________________</p>`;window.print()}
+
+/* ================= МОДАЛЬНЫЕ ОКНА ================= */
+function confirmBox(text,yes,opts={}){const m=$('#modal');$('#modalBox').innerHTML=`<p style="font-size:1rem">${text}</p><div class="row" style="justify-content:flex-end">${(opts.extra||[]).map((b,i)=>`<button class="btn ${b.cls||''}" data-x="${i}">${b.t}</button>`).join('')}<button class="btn ghost" id="mNo">Отмена</button><button class="btn ${opts.cls||''}" id="mYes">${opts.yes||'Да'}</button></div>`;m.classList.remove('hidden');
+  $('#mNo').onclick=()=>m.classList.add('hidden');$('#mYes').onclick=()=>{m.classList.add('hidden');yes()};$$('[data-x]',m).forEach(b=>b.onclick=()=>{m.classList.add('hidden');opts.extra[+b.dataset.x].fn()})}
+
+/* ================= ПАНЕЛЬ УПРАВЛЕНИЯ ================= */
+$('#bPrev').onclick=()=>go(S.stage-1);$('#bNext').onclick=()=>go(S.stage+1);
+$('#bFull').onclick=()=>{const d=document,el=d.documentElement;if(!(d.fullscreenElement||d.webkitFullscreenElement)){(el.requestFullscreen||el.webkitRequestFullscreen||function(){toast('Полноэкранный режим не поддерживается этим браузером')}).call(el)}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}};
+function setPause(p){paused=p;document.body.classList.toggle('paused',p);$('#pauseBadge').classList.toggle('hidden',!p);$('#bPause').disabled=p;$('#bResume').disabled=!p}
+$('#bPause').onclick=()=>setPause(true);$('#bResume').onclick=()=>setPause(false);
+$('#bRestart').onclick=()=>confirmBox('<b>Начать урок заново?</b><br><span class="small">«Сбросить всё» удалит всех учеников и результаты. «Только к началу» вернёт к этапу 1, сохранив данные.</span>',()=>{localStorage.removeItem(LS);S=defState();save();setPause(false);updateTop();go(0);toast('Урок начат заново')},{yes:'Сбросить всё',cls:'red',extra:[{t:'Только к началу',cls:'vio',fn:()=>{setPause(false);go(0)}}]});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(S.stage+1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(S.stage-1)});
+
+/* ================= ЗАПУСК ================= */
+let rt;function fitApp(){const app=$('#app');const W=innerWidth,H=innerHeight;const wide=W>=820&&W/H>1.15;document.body.classList.toggle('compact',!wide);
+  if(wide){const w=Math.min(W-16,(H-16)*16/9);app.style.width=w+'px';app.style.height=(w*9/16)+'px';document.documentElement.style.fontSize=Math.max(11,Math.min(24,w/82))+'px'}else{app.style.width='100%';app.style.height='auto';document.documentElement.style.fontSize='15px'}
+  bgResize();resizeHooks.forEach(f=>f())}
+window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fitApp,120)});
+fitApp();updateTop();
+go(STUDENT_MODE&&!cur()?1:S.stage||0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
